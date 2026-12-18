@@ -147,14 +147,16 @@ Graphite follows Steam's language. Its own texts (navigation, start pages, libra
 
 ## After a Steam update
 
-Steam's UI uses hashed class names (like `_3pofGqV0buiKAfMPEs3_82`) that can change with client updates. If parts of the theme stop applying, rebuild it against your install (needs [Node.js](https://nodejs.org) 18+):
+Steam's UI uses hashed class names (like `_3pofGqV0buiKAfMPEs3_82`) that can change with client updates. Since December 2026 the client is a Vite build whose class names change completely, and Millennium maps the names of the last webpack client to the current ones for every theme. Graphite keeps using those names, so it doesn't need a rebuild when Steam updates.
+
+If you change the source, rebuild with [Node.js](https://nodejs.org) 18+:
 
 ```powershell
 cd "C:\Program Files (x86)\Steam\millennium\themes\graphite-steam"
 node tools/build.mjs
 ```
 
-Then restart Steam. The build lists any class it can no longer find.
+Then restart Steam. The build lists any class it can't resolve.
 
 ## How it works
 
@@ -168,7 +170,7 @@ Graphite's source CSS in `src/` uses readable tokens instead of hashes, and a sm
 - `$(Key)` is the class `Key` from Steam's CSS modules. It must be unique.
 - `$(Key@Anchor)` is `Key` from the module that also defines `Anchor`, for common names like `Container`.
 
-`tools/build.mjs` reads Steam's `steamui/*.js` bundles, extracts every module's `name -> hash` map and writes the resolved CSS and scripts to `build/`. That output is committed, so the theme works without a build step.
+`tools/build.mjs` reads Steam's `steamui/*.js` bundles, extracts every module's `name -> hash` map and writes the resolved CSS and scripts to `build/`. That output is committed, so the theme works without a build step. Current clients (Vite, from December 2026) have no such maps; the build then takes the classes every token had on the last webpack client from `tools/classmap-snapshot.json`, and Millennium maps them to the current client. A token that isn't in the snapshot can't be resolved yet.
 
 The store and community are Valve's web pages. Older parts use stable class names; newer React parts use Valve's web design system, whose color scales Graphite remaps on `:root`. Small local scripts handle the rest:
 

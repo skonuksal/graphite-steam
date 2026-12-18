@@ -1918,56 +1918,90 @@
 	let results = [];
 	let active = 0;
 	const hours = m => (!m ? '' : m < 90 ? m + ' ' + T.min : (m / 60).toFixed(1).replace('.', steamLang === 'english' ? '.' : ',') + ' ' + T.h);
+	// what Steam's own library lists: games, software (Wallpaper Engine ...),
+	// tools, demos, playtests and non-Steam shortcuts
+	const LIBRARY_TYPES = new Set([1, 2, 4, 8, 65536, 1073741824]);
 	const games = () => {
-		try { return W.appStore.allApps.filter(a => a.visible_in_game_list !== false && (a.app_type === 1 || a.app_type === 4 || a.app_type === 1073741824)); } catch (e) { return []; }
+		try { return W.appStore.allApps.filter(a => a.visible_in_game_list !== false && LIBRARY_TYPES.has(a.app_type)); } catch (e) { return []; }
 	};
+	// Steam's own modules. Since the Vite client (December 2026) they are found
+	// through Millennium's module registry (MILLENNIUM_API); older clients
+	// still have webpack's, searched by code since ids and names change.
+	const millennium = () => W.MILLENNIUM_API || window.MILLENNIUM_API || null;
+	const webpackRequire = () => {
+		let req = null;
+		try { W.webpackChunksteamui.push([[Symbol('graphite')], {}, r => { req = r; }]); } catch (e) { req = null; }
+		return req;
+	};
+
 	// Store suggestions while typing. The store's web APIs are blocked (CORS) in
 	// this window, so this uses Steam's own StoreQuery.SearchSuggestions service
-	// over the client's connection, found once in Steam's module registry.
+	// over the client's connection.
 	let storeQuery;
 	const getStoreQuery = () => {
 		if (storeQuery !== undefined) return storeQuery;
 		storeQuery = null;
+		const isService = v => v && typeof v === 'object' && typeof v.SearchSuggestions === 'function' && String(v.SearchSuggestions).includes('StoreQuery.SearchSuggestions#1');
 		try {
-			let req;
-			W.webpackChunksteamui.push([[Symbol('graphite')], {}, r => { req = r; }]);
-			const id = Object.keys(req.m).find(k => String(req.m[k]).includes('StoreQuery.SearchSuggestions#1'));
+			const A = millennium();
+			if (A && A.findModuleExport) storeQuery = A.findModuleExport(isService) || null;
+		} catch (e) { storeQuery = null; }
+		if (storeQuery) return storeQuery;
+		try {
+			const req = webpackRequire();
+			const id = req && Object.keys(req.m).find(k => String(req.m[k]).includes('StoreQuery.SearchSuggestions#1'));
 			const mod = id ? req(id) : null;
-			storeQuery = (mod && Object.values(mod).find(v => v && typeof v === 'object' && typeof v.SearchSuggestions === 'function')) || null;
+			storeQuery = (mod && Object.values(mod).find(isService)) || null;
 		} catch (e) { storeQuery = null; }
 		return storeQuery;
 	};
 
 	// Steam's own game context menu (Play, Favorites, Add to, Manage,
-	// Properties ...), the one its library opens on right-click. Found once in
-	// Steam's module registry by its code, since module ids and export names
-	// change with client builds: the menu component is the export that renders
-	// the class registering for app data, next to the menu options
-	// (LibraryContextMenu); ShowContextMenu creates the instance at the mouse.
+	// Properties ...), the one its library opens on right-click: the menu
+	// component, the menu options (classes contextMenu + LibraryContextMenu)
+	// and ShowContextMenu, which creates the instance at the mouse.
 	let gameMenuApi;
+	const fromMillennium = () => {
+		const A = millennium();
+		if (!A || !A.findModuleExport || !A.showContextMenu) return null;
+		const Menu = A.findModuleExport((v, k) => k === '__millennium_internal_LibraryContextMenu' && typeof v === 'function');
+		const maps = A.classMapList || [];
+		const base = maps.find(m => m.contextMenu && m.ContextMenuMouseOverlay);
+		const lib = maps.find(m => m.LibraryContextMenu);
+		if (!Menu || !lib) return null;
+		const strClassName = [base && base.contextMenu, lib.LibraryContextMenu].filter(Boolean).join(' ');
+		return { Menu, options: () => ({ bFitToWindow: true, strClassName }), show: A.showContextMenu };
+	};
+	const fromWebpack = () => {
+		const req = webpackRequire();
+		if (!req) return null;
+		const ids = Object.keys(req.m);
+		const src = k => String(req.m[k]);
+		const re = s => s.replace(/\$/g, '\\$');
+		const menuId = ids.find(k => { const s = src(k); return s.includes('RegisterForAppData(this.props.overview.appid)') && s.includes('LibraryContextMenu') && s.includes('bFitToWindow'); });
+		const showId = ids.find(k => { const s = src(k); return s.includes('GetContextMenuManagerFromWindow') && s.includes('CreateContextMenuInstance') && s.includes('bRootContextMenu'); });
+		if (!menuId || !showId) return null;
+		const s = src(menuId);
+		const cls = s.match(/(?:let|const|var) ([\w$]+)=class extends [\w$.]+\{m_hAppDetails=null;/);
+		const wrap = cls && s.match(new RegExp('function ([\\w$]+)\\([\\w$]+\\)\\{[^{}]*return\\(0,[\\w$]+\\.jsxs?\\)\\(' + re(cls[1]) + ','));
+		const key = wrap && s.match(new RegExp('([\\w$]+):\\(\\)=>' + re(wrap[1]) + '[,}]'));
+		const menuMod = req(menuId);
+		const Menu = key && menuMod[key[1]];
+		const options = Object.values(menuMod).find(v => typeof v === 'function' && /bFitToWindow/.test(String(v)) && /LibraryContextMenu/.test(String(v)));
+		const show = Object.values(req(showId)).find(v => typeof v === 'function' && /CreateContextMenuInstance/.test(String(v)) && /preventDefault/.test(String(v)));
+		return Menu && options && show ? { Menu, options, show } : null;
+	};
 	const getGameMenu = () => {
 		if (gameMenuApi !== undefined) return gameMenuApi;
 		gameMenuApi = null;
-		try {
-			let req;
-			W.webpackChunksteamui.push([[Symbol('graphite')], {}, r => { req = r; }]);
-			const ids = Object.keys(req.m);
-			const src = k => String(req.m[k]);
-			const re = s => s.replace(/\$/g, '\\$');
-			const menuId = ids.find(k => { const s = src(k); return s.includes('RegisterForAppData(this.props.overview.appid)') && s.includes('LibraryContextMenu') && s.includes('bFitToWindow'); });
-			const showId = ids.find(k => { const s = src(k); return s.includes('GetContextMenuManagerFromWindow') && s.includes('CreateContextMenuInstance') && s.includes('bRootContextMenu'); });
-			if (!menuId || !showId) return null;
-			const s = src(menuId);
-			const cls = s.match(/(?:let|const|var) ([\w$]+)=class extends [\w$.]+\{m_hAppDetails=null;/);
-			const wrap = cls && s.match(new RegExp('function ([\\w$]+)\\([\\w$]+\\)\\{[^{}]*return\\(0,[\\w$]+\\.jsxs?\\)\\(' + re(cls[1]) + ','));
-			const key = wrap && s.match(new RegExp('([\\w$]+):\\(\\)=>' + re(wrap[1]) + '[,}]'));
-			const menuMod = req(menuId);
-			const Menu = key && menuMod[key[1]];
-			const options = Object.values(menuMod).find(v => typeof v === 'function' && /bFitToWindow/.test(String(v)) && /LibraryContextMenu/.test(String(v)));
-			const show = Object.values(req(showId)).find(v => typeof v === 'function' && /CreateContextMenuInstance/.test(String(v)) && /preventDefault/.test(String(v)));
-			const React = W.SP_REACT;
-			if (Menu && options && show && React) gameMenuApi = { Menu, options, show, React };
-		} catch (e) { gameMenuApi = null; }
+		const React = W.SP_REACT;
+		if (!React) return null;
+		for (const find of [fromMillennium, fromWebpack]) {
+			try {
+				const api = find();
+				if (api) { gameMenuApi = { ...api, React }; break; }
+			} catch (e) { /* try the next way */ }
+		}
 		return gameMenuApi;
 	};
 	// right-click on a game of ours: Steam's menu for it (false: not available).

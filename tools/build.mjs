@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findSteamDir, extractModules, makeResolver } from './classmap.mjs';
+import { findSteamDir, extractModules, makeResolver, loadSnapshot } from './classmap.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -23,8 +23,19 @@ if (!steamDir) {
 }
 
 const modules = extractModules(steamDir);
-const resolve = makeResolver(modules);
-console.log(`Steam: ${steamDir}  (${modules.length} class modules)`);
+let resolve;
+if (modules.length) {
+  resolve = makeResolver(modules);
+  console.log(`Steam: ${steamDir}  (${modules.length} class modules)`);
+} else {
+  // Since December 2026 Steam's UI is a Vite build without webpack's class
+  // modules. Millennium maps the class names of the last webpack client to
+  // the current ones (in CSS and scripts alike), so the build keeps emitting
+  // those, from a snapshot of what every token resolved to on that client.
+  const snapshot = loadSnapshot();
+  resolve = token => snapshot[token] || [];
+  console.log(`Steam: ${steamDir}  (Vite client: class names from tools/classmap-snapshot.json, ${Object.keys(snapshot).length} tokens)`);
+}
 
 const ENTRY_DIR = path.join(root, 'src');
 const OUT_DIR = path.join(root, 'build');

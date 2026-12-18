@@ -1,8 +1,12 @@
 // Extracts Steam's CSS-module class maps (readable name -> hashed class) from
-// the webpack bundles in <Steam>/steamui/*.js.
+// the webpack bundles in <Steam>/steamui/*.js. Clients from December 2026 on
+// are Vite builds without them: then the build falls back to
+// classmap-snapshot.json (token -> classes on the last webpack client), which
+// Millennium maps to the current client's classes.
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const KEY = String.raw`(?:[A-Za-z_$][\w$]*|"[^"\\]*")`;
 const VAL = String.raw`"[^"\\]*"`;
@@ -62,4 +66,11 @@ export function makeResolver(modules) {
     }
     return [...hits];
   };
+}
+
+// token ("Key" or "Key@Anchor") -> classes, as resolved on the last webpack
+// client (recovered from the build shipped with Graphite 2.2.1)
+export function loadSnapshot() {
+  const file = path.join(path.dirname(fileURLToPath(import.meta.url)), 'classmap-snapshot.json');
+  return JSON.parse(fs.readFileSync(file, 'utf8'));
 }
