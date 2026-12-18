@@ -6,7 +6,7 @@
 
 Neutral graphite surfaces, one accent color you choose and quiet typography. Graphite restyles the whole client, from the library and menus to the store, community and friends chat, without gradients, glow or visual noise.
 
-**New in 2.2:** library views for Graphite 2.0 (Split, Grid, Rows), and the store pages you use most redesigned: game pages with their reviews, the cart and checkout, search, specials, charts and Steam Support. Since then: Spanish, your favorite friends in the friends dock, a choice of where Steam opens, and support for Steam's new client from December 2026. Graphite 2.1 brought start pages of your own, and 2.0 the rebuilt app layout with an icon rail, one search for your library and the store, a side navigation and a friends dock.
+**New in 2.2:** library views for Graphite 2.0 (Split, Grid, Rows), and the store pages you use most redesigned: game pages with their reviews, the cart and checkout, search, specials, charts and Steam Support. Since then: Spanish, your favorite friends in the friends dock, a choice of where Steam opens, support for Steam's new client from December 2026 and the new Community Market in Graphite style. Graphite 2.1 brought start pages of your own, and 2.0 the rebuilt app layout with an icon rail, one search for your library and the store, a side navigation and a friends dock.
 
 [![Millennium theme](https://img.shields.io/badge/Millennium-theme-8fa8ff?style=for-the-badge&labelColor=18181c&logo=steam&logoColor=ececf0)](https://steambrew.app/theme/AhWCRyHBVXoohiaVWWBW)
 [![Version](https://img.shields.io/github/package-json/v/sluhtie/graphite-steam?style=for-the-badge&labelColor=18181c&color=8fa8ff&label=version)](https://github.com/sluhtie/graphite-steam/commits/main)
@@ -40,6 +40,7 @@ Neutral graphite surfaces, one accent color you choose and quiet typography. Gra
 
 **Since 2.2.0**
 
+- **2.2.4**: the new Community Market in Graphite style (no green, accent buttons), Valve's newer buttons and grey-blue texts in Graphite colors, a calm review chart on game pages, the cart notice, the guides page and creator pages; hero card prices in your store's currency.
 - **2.2.3**: your favorite friends (the ones pinned in Steam's friends list) on top of the friends dock, and a new option **Open at launch**: Steam, Home, Library, Store or the page of your last game.
 - **2.2.2**: works with Steam's new client from December 2026 (right-click game menu, store suggestions in the search), and the library lists demos, software like Wallpaper Engine and playtests too.
 - **2.2.1**: Spanish (Spain and Latin America) by [Bruno Gómez](https://github.com/BrunoGGM); right-click a game in the Split, Grid and Rows views or on the start page for Steam's own game menu; the notification bell and its "View All" page in Graphite style.
