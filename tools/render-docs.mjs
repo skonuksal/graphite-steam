@@ -3,7 +3,7 @@
 // Chromium (Edge or Chrome). Not needed to use the theme.
 //
 //   node tools/render-docs.mjs still  <page.html> <out.jpg|png> <width> <height>
-//   node tools/render-docs.mjs frames <page.html> <outDir> <width> <height> <fps> <seconds>
+//   node tools/render-docs.mjs frames <page.html> <outDir> <width> <height> <fps> <seconds> [firstFrame]
 //
 // Set BROWSER to the browser executable if it is not found automatically.
 // "frames" pauses every CSS animation and steps them to exact times, so an
@@ -14,7 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const [mode, html, out, w, h, fps, secs] = process.argv.slice(2);
+const [mode, html, out, w, h, fps, secs, first] = process.argv.slice(2);
 if (!['still', 'frames'].includes(mode) || !html || !out) {
 	console.error('usage: render-docs.mjs still|frames <page.html> <out> <w> <h> [fps seconds]');
 	process.exit(1);
@@ -42,7 +42,11 @@ if (!port) { console.error('No free debugging port found.'); process.exit(1); }
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'graphite-render-'));
 const proc = spawn(browser, [
 	'--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
-	'--hide-scrollbars', '--force-device-scale-factor=1', '--no-first-run', 'about:blank',
+	'--hide-scrollbars', '--force-device-scale-factor=1', '--no-first-run',
+	// keep rendering at full speed when Windows hides or throttles the browser
+	// (screen off, locked, occluded): otherwise long frame runs stall for minutes
+	'--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows',
+	'about:blank',
 ], { stdio: 'ignore' });
 
 let targets = [];
@@ -77,7 +81,8 @@ if (mode === 'frames') {
 	fs.mkdirSync(out, { recursive: true });
 	const count = Math.round(+fps * +secs);
 	await evaluate('document.getAnimations().forEach(a => a.pause()); 1');
-	for (let f = 0; f < count; f++) {
+	// [firstFrame] resumes an interrupted run
+	for (let f = Math.max(0, Math.floor(+first || 0)); f < count; f++) {
 		await evaluate(`document.getAnimations().forEach(a => { a.currentTime = ${(f * 1000) / +fps}; }); 1`);
 		await new Promise(r => setTimeout(r, 25));
 		await capture(path.join(out, String(f).padStart(4, '0') + '.png'));

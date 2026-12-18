@@ -6,7 +6,7 @@
 
 Neutral graphite surfaces, one accent color you choose and quiet typography. Graphite restyles the whole client, from the library and menus to the store, community and friends chat, without gradients, glow or visual noise.
 
-**New in 2.2:** library views for Graphite 2.0 (Split, Grid, Rows), and the store pages you use most redesigned: game pages with their reviews, the cart and checkout, search, specials, charts and Steam Support. Graphite 2.1 brought start pages of your own, and 2.0 the rebuilt app layout with an icon rail, one search for your library and the store, a side navigation and a friends dock.
+**New in 2.2:** library views for Graphite 2.0 (Split, Grid, Rows), and the store pages you use most redesigned: game pages with their reviews, the cart and checkout, search, specials, charts and Steam Support. Since then: Spanish, your favorite friends in the friends dock, a choice of where Steam opens, and support for Steam's new client from December 2026. Graphite 2.1 brought start pages of your own, and 2.0 the rebuilt app layout with an icon rail, one search for your library and the store, a side navigation and a friends dock.
 
 [![Millennium theme](https://img.shields.io/badge/Millennium-theme-8fa8ff?style=for-the-badge&labelColor=18181c&logo=steam&logoColor=ececf0)](https://steambrew.app/theme/AhWCRyHBVXoohiaVWWBW)
 [![Version](https://img.shields.io/github/package-json/v/sluhtie/graphite-steam?style=for-the-badge&labelColor=18181c&color=8fa8ff&label=version)](https://github.com/sluhtie/graphite-steam/commits/main)
@@ -17,6 +17,8 @@ Neutral graphite surfaces, one accent color you choose and quiet typography. Gra
 ---
 
 ## What's new in 2.2
+
+![Library view: Split](docs/library.jpg)
 
 - **Library views** for Graphite 2.0, set under **Library view** (it switches right away on the Graphite page):
   - **Split** (default): a searchable list and a large preview of the selected game: Play / Install, its description, achievements with your progress, playtime, size on disk, developer and publisher, reviews, Steam Deck compatibility, friends playing it now and its collections. Arrow keys move through the list, Enter opens the game.
@@ -31,8 +33,15 @@ Neutral graphite surfaces, one accent color you choose and quiet typography. Gra
 - **Search and Top Sellers**: aligned date, rating and price columns, a readable "In library" tag, filter sections with chevrons and a real exclude control.
 - **Specials** and **Charts** (overview, top sellers, most played, Steam Deck, weekly, monthly, best of the year) redesigned.
 - **Game details in the library**: the activity feed is open, with one card per entry.
-- **2.2.3**: your favorite friends on top of the friends dock, and a new option **Open at launch** (Steam, Home, Library, Store or your last game).
-- **2.2.2**: works with Steam's new client from December 2026 again (right-click game menu, store suggestions in the search), and the library lists demos, software like Wallpaper Engine and playtests too.
+
+| **Grid** | **Rows** |
+| --- | --- |
+| ![Library view: Grid](docs/library-grid.jpg) | ![Library view: Rows](docs/library-rows.jpg) |
+
+**Since 2.2.0**
+
+- **2.2.3**: your favorite friends (the ones pinned in Steam's friends list) on top of the friends dock, and a new option **Open at launch**: Steam, Home, Library, Store or the page of your last game.
+- **2.2.2**: works with Steam's new client from December 2026 (right-click game menu, store suggestions in the search), and the library lists demos, software like Wallpaper Engine and playtests too.
 - **2.2.1**: Spanish (Spain and Latin America) by [Bruno Gómez](https://github.com/BrunoGGM); right-click a game in the Split, Grid and Rows views or on the start page for Steam's own game menu; the notification bell and its "View All" page in Graphite style.
 
 ## What's new in 2.1
@@ -78,10 +87,6 @@ Graphite 2.0 is the default layout for the main window. The earlier layouts stay
 
 ## Screenshots
 
-**Library**
-
-![Library](docs/library.jpg)
-
 | **Game details** | **Store** |
 | --- | --- |
 | ![Game details](docs/game.jpg) | ![Store](docs/store.jpg) |
@@ -100,9 +105,9 @@ Graphite 2.0 is the default layout for the main window. The earlier layouts stay
 | 🪟 | **Window frame** | Own icon set for the title bar and window controls, round avatar with a status dot, no bottom bar. In 2.0 the store and community sit in a rounded frame with a loading bar. |
 | 🎮 | **Library** | Start pages (Cockpit, Spotlight, Bento) and library views (Split, Grid, Rows) in 2.0, game list, home shelves and capsules, hover cards, game details (hero, play bar, sections, activity), news and patch notes overlay, downloads with the bandwidth graph, install / uninstall dialogs, console. |
 | 🛒 | **Store** | Store front and category pages with one hero card each, game pages (one card per purchase option, gallery, user reviews), wishlist and its dialogs, cart and checkout, search with filters, specials, new & trending, points shop and points history, discovery queue, news hub, calendar, charts and Steam Support. |
-| 👥 | **Community** | Home, hubs, discussions, workshop, activity, profiles, friends and groups, screenshots / artwork / guides, badges, inventory and the Community Market incl. the new item pages. |
-| 💬 | **Friends & chat** | Friends list with status dots, group chats with channels, a roomy chat window, emoji picker. |
-| 🧩 | **Menus & dialogs** | One style for every menu (root menus, dropdowns, context menus), the settings window, toggles, inputs, buttons, modals, notifications and toasts. |
+| 👥 | **Community** | Home, hubs, discussions, workshop, activity, profiles, friends and groups, screenshots / artwork / guides, badges, inventory, notifications and the Community Market in its new design from December 2026 (home, search, item pages). |
+| 💬 | **Friends & chat** | Friends list with status dots, group chats with channels, a roomy chat window, emoji picker. In 2.0 a friends dock in the main window with your favorites on top. |
+| 🧩 | **Menus & dialogs** | One style for every menu (root menus, dropdowns, context menus, the game menu in the library views), the settings window, toggles, inputs, buttons, modals, the notification bell and toasts. |
 | ⏳ | **Loading** | Steam's spinning logo becomes the Graphite logo everywhere; 2.0 adds a startup screen while the main window loads. |
 
 Custom profile backgrounds stay visible, discount badges keep Steam's green, and item rarity and online / in-game colors are untouched.
@@ -177,8 +182,8 @@ Graphite's source CSS in `src/` uses readable tokens instead of hashes, and a sm
 
 The store and community are Valve's web pages. Older parts use stable class names; newer React parts use Valve's web design system, whose color scales Graphite remaps on `:root`. Small local scripts handle the rest:
 
-- **`src/scripts/shell.js`** (Navigation: Graphite 2.0): builds the 2.0 layout on top of Steam's own UI. Rail, search and side navigation use Steam's router and `steam://` URLs, so every page is still Steam's real page. The store and community are Steam's native browser view, which follows a placeholder element, so resizing that element moves the page into the frame. Also includes the start pages (`shell-home.js`), the Graphite settings page (`shell-theme.js`), the store hero cards and the Points Shop (`points.js`). On store and community pages it asks Millennium for the layout and steps back if Graphite 2.0 isn't set, so a layout switch without a restart doesn't hide the store's own navigation.
-- **`src/scripts/web-recolor.js`** (Store & community option): swaps the hardcoded blue-greys of Valve's newest React pages for Graphite surfaces, and tags the parts of the wishlist, game pages, news hub, category pages and event overlay with stable `gr-*` classes, so the theme can restyle them despite Valve's changing class names.
+- **`src/scripts/shell.js`** (Navigation: Graphite 2.0): builds the 2.0 layout on top of Steam's own UI. Rail, search and side navigation use Steam's router and `steam://` URLs, so every page is still Steam's real page. Steam's own parts it reuses (the game menu, the store suggestions) come from Millennium's module registry. The store and community are Steam's native browser view, which follows a placeholder element, so resizing that element moves the page into the frame. Also includes the start pages (`shell-home.js`), the Graphite settings page (`shell-theme.js`), the store hero cards and the Points Shop (`points.js`). On store and community pages it asks Millennium for the layout and steps back if Graphite 2.0 isn't set, so a layout switch without a restart doesn't hide the store's own navigation.
+- **`src/scripts/web-recolor.js`** (Store & community option): swaps the hardcoded blue-greys of Valve's newest React pages for Graphite surfaces, and tags the parts of the wishlist, game pages, news hub, category pages, notifications and event overlay with stable `gr-*` classes, so the theme can restyle them despite Valve's changing class names.
 - **`src/scripts/clean.js`** (Navigation: Clean): `nav.js` stops the tab dropdowns from opening on hover, moves Downloads and Friends & Chat into the title bar and adds the community sub-navigation; `theme-page.js` adds the Graphite page with its title bar button.
 - **`src/scripts/theme-page.js`** (Navigation: Classic): the Graphite page and its title bar button.
 
@@ -190,8 +195,8 @@ Graphite has no server of its own and sends no data anywhere. Besides the Inter 
 | --- | --- |
 | `npm run build` | Resolve tokens and write `build/` |
 | `npm test` | Build, then check the translation fallbacks and that the generated scripts parse |
-| `npm run live` | Inject the built theme into a running Steam started with `-dev` (DevTools on port 8080), without restarting Steam. `--set "Option=Value"` previews an option, `--colors` also injects `colors.css` |
-| `node tools/lookup.mjs <Key or hash>` | Show which Steam module defines a class, plus unique anchors |
+| `npm run live` | Inject the built theme into a running Steam started with `-dev` (DevTools on port 8080), without restarting Steam. `--set "Option=Value"` previews an option, `--colors` also injects `colors.css`. On Steam's current client the injected files skip Millennium's class name mapping, so rules on Steam's own classes only show after a Steam restart |
+| `node tools/lookup.mjs <Key or hash>` | Show which Steam module defines a class, plus unique anchors (needs a webpack client, before December 2026) |
 | `node tools/render-docs.mjs ...` | Render the README images from `docs/src` (see [docs/src/README.md](docs/src/README.md)) |
 
 ```text
@@ -209,7 +214,7 @@ src/             Source CSS with $(Token) class references
   scripts/       shell.js (2.0 layout, incl. shell-home.js, shell-theme.js, points.js, nav.js), clean.js (nav.js + theme-page.js),
                  theme-page.js (Graphite page for Clean / Classic), web-recolor.js (React web pages, incl. marketing.js)
 build/           Generated output loaded by Millennium (do not edit)
-tools/           Build, live preview, lookup and docs render scripts
+tools/           Build (with classmap-snapshot.json), live preview, lookup and docs render scripts
 docs/            README images; docs/src holds their HTML sources and raw captures
 ```
 
