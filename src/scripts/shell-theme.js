@@ -22,8 +22,9 @@
 			library: 'Bibliotheksansicht', libraryHint: 'Was „Bibliothek“ in der Leiste zeigt. Wechselt sofort.',
 			needs20: 'Nur mit Navigation: Graphite 2.0.', headerIn20: 'Graphite 2.0 hat eine eigene Titelleiste, hier ändert das nichts.', needsLibrary: 'Nur mit Startseite: Bibliothek. Deine Startseite ersetzt Steams Bibliotheks-Startseite.',
 			splash: 'Startbildschirm', splashHint: 'Das Graphite-Logo, während das Hauptfenster lädt.',
+			launch: 'Beim Start öffnen', launchHint: 'Wo Steam beim Start öffnet. Steam: wie in Steams Einstellungen. Letztes Spiel: dein zuletzt gespieltes Spiel.',
 			pending: 'Änderungen werden nach dem Neuladen der Oberfläche aktiv.', reload: 'Jetzt neu laden', restartPending: 'Das neue Layout gilt nach einem Neustart von Steam.', restart: 'Steam neu starten', failed: 'Konnte nicht gespeichert werden.', close: 'Schließen', loading: 'Lädt …',
-			values: { Inter: 'Inter', System: 'System', Steam: 'Steam', Rounded: 'Abgerundet', Sharp: 'Eckig', 'Single row': 'Einzeilig', Classic: 'Klassisch', Clean: 'Clean', 'Graphite 2.0': 'Graphite 2.0', Library: 'Bibliothek', Grid: 'Raster', Rows: 'Reihen' },
+			values: { Inter: 'Inter', System: 'System', Steam: 'Steam', Rounded: 'Abgerundet', Sharp: 'Eckig', 'Single row': 'Einzeilig', Classic: 'Klassisch', Clean: 'Clean', 'Graphite 2.0': 'Graphite 2.0', Library: 'Bibliothek', Grid: 'Raster', Rows: 'Reihen', Home: 'Startseite', Store: 'Shop', 'Last game': 'Letztes Spiel' },
 			colorNames: { '--gr-accent': 'Akzent', '--gr-bg': 'Hintergrund', '--gr-border': 'Linien', '--gr-play': 'Spielen-Button', '--gr-play-text': 'Spielen-Button, Text', '--gr-surface': 'Fläche', '--gr-surface-2': 'Fläche 2', '--gr-surface-3': 'Fläche 3', '--gr-text': 'Text', '--gr-text-2': 'Text, gedämpft', '--gr-text-3': 'Text, leise' },
 			colorHints: { '--gr-accent': 'Auswahl, Links, Hauptbuttons', '--gr-bg': 'Fenster, Titelleiste, Spieleliste', '--gr-border': 'Trennlinien und Rahmen', '--gr-play': 'Hintergrund des Spielen-/Installieren-Buttons', '--gr-play-text': 'Schrift auf dem Spielen-Button', '--gr-surface': 'Inhaltsbereich und Dialoge', '--gr-surface-2': 'Karten, Menüs, Eingabefelder', '--gr-surface-3': 'Hover und Buttons', '--gr-text': 'Überschriften und wichtiger Text', '--gr-text-2': 'Normaler Text', '--gr-text-3': 'Beschriftungen und Hinweise' },
 		} : {
@@ -39,13 +40,14 @@
 			library: 'Library view', libraryHint: 'What Library in the rail shows. Switches right away.',
 			needs20: 'Only with Navigation: Graphite 2.0.', headerIn20: 'Graphite 2.0 has its own title bar, so this changes nothing there.', needsLibrary: 'Only with Start page: Library. Your start page replaces Steam\'s library home.',
 			splash: 'Startup screen', splashHint: 'The Graphite logo while the main window loads.',
+			launch: 'Open at launch', launchHint: 'Where Steam opens. Steam: as set in its settings. Last game: the game you played last.',
 			pending: 'Changes take effect after reloading the UI.', reload: 'Reload now', restartPending: 'The new layout takes effect after restarting Steam.', restart: 'Restart Steam', failed: 'Could not be saved.', close: 'Close', loading: 'Loading …',
 			values: {}, colorNames: {}, colorHints: {},
 		}, translations[language]?.settings);
 		// condition -> [label, hint, kind]; kind: 'seg' (choices) or 'toggle' (yes/no)
 		const CONDS = {
 			look: [['Font', G.font, G.fontHint, 'seg'], ['Corners', G.corners, G.cornersHint, 'seg'], ['Hide scrollbars', G.scrollbars, G.scrollbarsHint, 'toggle']],
-			layout: [['Navigation', G.nav, G.navHint, 'seg'], ['Start page', G.home, G.homeHint, 'seg'], ['Library view', G.library, G.libraryHint, 'seg'], ['Header', G.header, G.headerHint, 'seg'], ['Store & community pages', G.web, G.webHint, 'toggle'], ['Hide URL bar', G.url, G.urlHint, 'toggle'], ["Hide What's New", G.news, G.newsHint, 'toggle'], ['Hide Add shelf', G.shelf, G.shelfHint, 'toggle'], ['Startup screen', G.splash, G.splashHint, 'toggle']],
+			layout: [['Navigation', G.nav, G.navHint, 'seg'], ['Start page', G.home, G.homeHint, 'seg'], ['Open at launch', G.launch, G.launchHint, 'seg'], ['Library view', G.library, G.libraryHint, 'seg'], ['Header', G.header, G.headerHint, 'seg'], ['Store & community pages', G.web, G.webHint, 'toggle'], ['Hide URL bar', G.url, G.urlHint, 'toggle'], ["Hide What's New", G.news, G.newsHint, 'toggle'], ['Hide Add shelf', G.shelf, G.shelfHint, 'toggle'], ['Startup screen', G.splash, G.splashHint, 'toggle']],
 		};
 		// Options that only apply with certain other choices: condition -> the
 		// reason it does not apply right now (or ''). Such rows are greyed out and
@@ -54,13 +56,14 @@
 		const REQUIRES = {
 			'Start page': v => (v.Navigation !== 'Graphite 2.0' ? G.needs20 : ''),
 			'Library view': v => (v.Navigation !== 'Graphite 2.0' ? G.needs20 : ''),
+			'Open at launch': v => (v.Navigation !== 'Graphite 2.0' ? G.needs20 : ''),
 			'Startup screen': v => (v.Navigation !== 'Graphite 2.0' ? G.needs20 : ''),
 			Header: v => (v.Navigation === 'Graphite 2.0' ? G.headerIn20 : ''),
 			"Hide What's New": v => (steamHome(v) ? '' : G.needsLibrary),
 			'Hide Add shelf': v => (steamHome(v) ? '' : G.needsLibrary),
 		};
 		// order of the choices as shown (2.0 first)
-		const ORDER = { Navigation: ['Graphite 2.0', 'Clean', 'Classic'], 'Start page': ['Cockpit', 'Spotlight', 'Bento', 'Library'], 'Library view': ['Split', 'Grid', 'Rows', 'Steam'] };
+		const ORDER = { Navigation: ['Graphite 2.0', 'Clean', 'Classic'], 'Start page': ['Cockpit', 'Spotlight', 'Bento', 'Library'], 'Library view': ['Split', 'Grid', 'Rows', 'Steam'], 'Open at launch': ['Steam', 'Home', 'Library', 'Store', 'Last game'] };
 		const PRESETS = ['#8fa8ff', '#6cc6ff', '#5eead4', '#8fd16a', '#ffc46b', '#ff9a6c', '#ff7a90', '#f08fd8', '#b79cff', '#ececf0'];
 
 		const api = (m, args = []) => W.Millennium.callServerMethod('core', m, args).then(r => (typeof r === 'string' ? JSON.parse(r) : r));

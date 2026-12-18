@@ -196,6 +196,18 @@
 				"Library": {}
 			}
 		},
+		"Open at launch": {
+			"description": "Graphite 2.0: where the main window opens when Steam starts. Steam: as set in Steam's own settings. Home, Library or Store: that page. Last game: the page of the game you played last.",
+			"tab": "Layout",
+			"default": "Steam",
+			"values": {
+				"Steam": {},
+				"Home": {},
+				"Library": {},
+				"Store": {},
+				"Last game": {}
+			}
+		},
 		"Store & community pages": {
 			"description": "Also restyle the Store and Community web pages shown inside Steam. Includes a small local script that recolors Valve's newer React pages (wishlist, calendar, news hub, charts).",
 			"tab": "Layout",

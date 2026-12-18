@@ -657,7 +657,7 @@
 			catAction: 'Action', catAdventure: 'Adventure', catIndie: 'Indie', catRpg: 'RPG', catSim: 'Simulation', catStrategy: 'Strategy',
 			activity: 'Activity', profile: 'Profile', friends: 'Friends', groups: 'Groups', explore: 'Explore', discussions: 'Discussions',
 			workshop: 'Workshop', market: 'Market', inventory: 'Inventory', badges: 'Badges', console: 'Console',
-			inGame: 'In game', online: 'Online', away: 'Away', offline: 'Offline', invisible: 'Invisible', dnd: 'Do not disturb', dndHint: 'No notifications or chat sounds', setStatus: 'Set your status', searchFriends: 'Search friends', groupChats: 'Group chats',
+			inGame: 'In game', online: 'Online', away: 'Away', offline: 'Offline', invisible: 'Invisible', dnd: 'Do not disturb', dndHint: 'No notifications or chat sounds', setStatus: 'Set your status', searchFriends: 'Search friends', groupChats: 'Group chats', favorites: 'Favorites',
 			addFriend: 'Add a friend', collapse: 'Collapse', expand: 'Show friends', chatWith: 'Chat with', sideHide: 'Hide the side navigation', sideShow: 'Show the side navigation',
 			back: 'Back to friends', popout: 'Open in chat window', send: 'Send', messageTo: 'Message', typing: 'is typing …',
 			today: 'Today', yesterday: 'Yesterday', olderMessages: 'Load older messages', noMessages: 'No messages yet', gameInvite: 'Game invite',
@@ -674,7 +674,7 @@
 			catAction: 'Action', catAdventure: 'Abenteuer', catIndie: 'Indie', catRpg: 'Rollenspiel', catSim: 'Simulation', catStrategy: 'Strategie',
 			activity: 'Aktivität', profile: 'Profil', friends: 'Freunde', groups: 'Gruppen', explore: 'Entdecken', discussions: 'Diskussionen',
 			workshop: 'Workshop', market: 'Markt', inventory: 'Inventar', badges: 'Abzeichen', console: 'Konsole',
-			inGame: 'Im Spiel', online: 'Online', away: 'Abwesend', offline: 'Offline', invisible: 'Unsichtbar', dnd: 'Nicht stören', dndHint: 'Keine Benachrichtigungen und Chat-Töne', setStatus: 'Status festlegen', searchFriends: 'Freunde suchen', groupChats: 'Gruppenchats',
+			inGame: 'Im Spiel', online: 'Online', away: 'Abwesend', offline: 'Offline', invisible: 'Unsichtbar', dnd: 'Nicht stören', dndHint: 'Keine Benachrichtigungen und Chat-Töne', setStatus: 'Status festlegen', searchFriends: 'Freunde suchen', groupChats: 'Gruppenchats', favorites: 'Favoriten',
 			addFriend: 'Freund hinzufügen', collapse: 'Einklappen', expand: 'Freunde ausklappen', chatWith: 'Chat mit', sideHide: 'Seitennavigation ausblenden', sideShow: 'Seitennavigation einblenden',
 			back: 'Zurück zu den Freunden', popout: 'Im Chatfenster öffnen', send: 'Senden', messageTo: 'Nachricht an', typing: 'schreibt …',
 			today: 'Heute', yesterday: 'Gestern', olderMessages: 'Ältere Nachrichten laden', noMessages: 'Noch keine Nachrichten', gameInvite: 'Spieleinladung',
@@ -1251,13 +1251,18 @@
 		if (!fs) return;
 		let friends = [];
 		try { friends = fs.all_friends.map(friendView); } catch (e) { return; }
+		// Steam's favorites (the friends pinned to the top of its friends list),
+		// in the order arranged there
+		let favIds = [];
+		try { favIds = fs.FavoritesStore.favorites.filter(f => f && f.friend).map(f => f.friend.accountid); } catch (e) { /* ignore */ }
+		const fav = new Set(favIds);
 		let me = null;
 		try { me = friendView(fs.self); } catch (e) { /* ignore */ }
 		let groups = 0;
 		try { groups = chatStore().currentChatRoomGroups.length; } catch (e) { /* ignore */ }
 		let dndKey = '';
 		try { dndKey = String(fs.GetUserDoNotDisturb()) + fs.m_eUserPersonaState; } catch (e) { /* ignore */ }
-		const key = dockMode + '|' + dndKey + '|' + friendQuery + '|' + JSON.stringify(closedSections) + '|' + JSON.stringify(me) + '|' + groups + '|'
+		const key = dockMode + '|' + dndKey + '|' + friendQuery + '|' + JSON.stringify(closedSections) + '|' + JSON.stringify(me) + '|' + groups + '|' + favIds.join(',') + '|'
 			+ friends.map(v => [v.id, v.st, v.status, v.unread, v.avatar, v.icon, v.name].join(':')).join(',');
 		if (key === lastDock) return;
 		lastDock = key;
@@ -1269,21 +1274,27 @@
 				+ `<button type="button" class="gr-dock-btn" data-act="mini" aria-label="${esc(T.collapse)}" title="${esc(T.collapse)}">${svg(I.panelR)}</button>`;
 		}
 		const shown = friends.filter(v => !friendQuery || v.name.toLowerCase().includes(friendQuery));
-		const SECTIONS = [['ingame', T.inGame], ['online', T.online], ['away', T.away], ['offline', T.offline]];
+		const SECTIONS = [['favorites', T.favorites], ['ingame', T.inGame], ['online', T.online], ['away', T.away], ['offline', T.offline]];
 		const order = { ingame: 0, online: 1, away: 2, offline: 3 };
+		const byId = new Map(shown.map(v => [v.id, v]));
 		dockList.innerHTML = SECTIONS.map(([k, title]) => {
-			const rows = shown.filter(v => v.st === k).sort((a, b) => (b.unread - a.unread) || a.name.localeCompare(b.name));
+			const rows = k === 'favorites' ? favIds.map(id => byId.get(id)).filter(Boolean)
+				: shown.filter(v => v.st === k && !fav.has(v.id)).sort((a, b) => (b.unread - a.unread) || a.name.localeCompare(b.name));
 			if (!rows.length) return '';
 			const closed = !!closedSections[k] && !friendQuery;
-			return `<button type="button" class="gr-dock-head${closed ? ' gr-closed' : ''}" data-sec="${k}">${svg(I.chevron, 2.2)}<span>${esc(title)}</span><small>${rows.length}</small></button>`
+			return `<button type="button" class="gr-dock-head${closed ? ' gr-closed' : ''}${k === 'favorites' ? ' gr-dock-favs' : ''}" data-sec="${k}">${svg(I.chevron, 2.2)}<span>${esc(title)}</span><small>${rows.length}</small></button>`
 				+ (closed ? '' : rows.map(v => `<button type="button" class="gr-dock-row gr-row-${v.st}" data-id="${v.id}">${avatarHtml(v, 34)}`
 					+ `<span class="gr-dock-who"><b>${esc(v.name)}</b><small class="gr-tx-${v.st}">${esc(v.status)}</small></span>`
 					+ (v.icon ? `<img class="gr-dock-game" src="${esc(v.icon)}" alt="">` : '')
 					+ (v.unread ? `<em class="gr-badge">${v.unread}</em>` : '') + '</button>').join(''));
 		}).join('');
 		dockGroups.textContent = groups ? String(groups) : '';
-		dockStrip.innerHTML = friends.filter(v => v.st !== 'offline').sort((a, b) => order[a.st] - order[b.st] || a.name.localeCompare(b.name))
-			.map(v => `<button type="button" class="gr-dock-btn gr-dock-pic" data-id="${v.id}" aria-label="${esc(T.chatWith + ' ' + v.name)}" title="${esc(v.name + ' · ' + v.status)}">${avatarHtml(v, 34)}${v.unread ? `<em class="gr-badge">${v.unread}</em>` : ''}</button>`).join('');
+		// collapsed: favorites first (offline ones too), then everyone online
+		const pic = v => `<button type="button" class="gr-dock-btn gr-dock-pic" data-id="${v.id}" aria-label="${esc(T.chatWith + ' ' + v.name)}" title="${esc(v.name + ' · ' + v.status)}">${avatarHtml(v, 34)}${v.unread ? `<em class="gr-badge">${v.unread}</em>` : ''}</button>`;
+		const allById = new Map(friends.map(v => [v.id, v]));
+		const favPics = favIds.map(id => allById.get(id)).filter(Boolean).map(pic).join('');
+		const restPics = friends.filter(v => v.st !== 'offline' && !fav.has(v.id)).sort((a, b) => order[a.st] - order[b.st] || a.name.localeCompare(b.name)).map(pic).join('');
+		dockStrip.innerHTML = favPics + (favPics && restPics ? '<i class="gr-dock-sep"></i>' : '') + restPics;
 	}
 	// own status: Steam's states (Online 1, Away 3, Invisible 7, Offline 0) and Do Not Disturb
 	const statusMenu = el('div', 'gr-status-menu');
@@ -1692,8 +1703,36 @@
 		cleanup.push(() => { if (el.isConnected) { el.remove(); overlay('splash', false); } });
 	};
 
+	// Option "Open at launch": where the main window opens when Steam starts.
+	// Once per window (not on live reloads of this script), once the app list
+	// is there, a moment after Steam's own start page (Steam: leave it).
+	const openAtLaunch = async () => {
+		if (window.__graphiteLaunched) return;
+		window.__graphiteLaunched = true;
+		let v = null;
+		try {
+			const r = await W.Millennium.callServerMethod('core', 'Core_GetBackendConfig', []);
+			const cfg = typeof r === 'string' ? JSON.parse(r) : r;
+			const themes = (cfg && cfg.themes) || {};
+			const set = themes.conditions && themes.conditions[themes.activeTheme];
+			v = set && set['Open at launch'];
+		} catch (e) { return; }
+		if (!v || v === 'Steam') return;
+		const t0 = Date.now();
+		const ready = () => { try { return W.appStore.allApps.length > 0; } catch (e) { return false; } };
+		while (!ready() && Date.now() - t0 < 8000) await new Promise(r => setTimeout(r, 150));
+		await new Promise(r => setTimeout(r, 400));
+		const rail = key => { const it = ITEMS.find(i => i && i.key === key); if (it) it.run(); };
+		if (v === 'Last game') {
+			const a = lastGame();
+			if (a) go('/library/app/' + a.appid); else rail('home');
+		} else rail({ Home: 'home', Library: 'library', Store: 'store' }[v] || 'home');
+		setTimeout(update, 60);
+	};
+
 	const start = () => {
 		splash();
+		openAtLaunch();
 		update();
 		// navigating anywhere closes the Graphite page
 		// (not for the page's own switch to the library and back)

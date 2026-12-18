@@ -82,7 +82,8 @@
     "lastPlayed": "Última vez jugado",
     "total": "en total",
     "play": "Jugar",
-    "gamePage": "Página del juego"
+    "gamePage": "Página del juego",
+    "favorites": "Favoritos"
   },
   "settings": {
     "lead": "Personaliza Graphite a tu gusto. Los colores se aplican al instante; lo demás, al recargar la interfaz.",
@@ -122,6 +123,8 @@
     "needsLibrary": "Solo con Página de inicio: Biblioteca. Tu inicio reemplaza el inicio de la biblioteca de Steam.",
     "splash": "Pantalla de arranque",
     "splashHint": "El logotipo de Graphite mientras se carga la ventana principal.",
+    "launch": "Abrir al iniciar",
+    "launchHint": "Dónde se abre Steam al iniciar. Steam: según su configuración. Último juego: el último juego que jugaste.",
     "pending": "Los cambios se aplican al recargar la interfaz.",
     "reload": "Recargar ahora",
     "restartPending": "El nuevo diseño se aplica al reiniciar Steam.",
@@ -141,7 +144,10 @@
       "Rows": "Filas",
       "Split": "Dividida",
       "Cockpit": "Panel",
-      "Spotlight": "Destacado"
+      "Spotlight": "Destacado",
+      "Home": "Inicio",
+      "Store": "Tienda",
+      "Last game": "Último juego"
     },
     "colorNames": {
       "--gr-accent": "Acento",
