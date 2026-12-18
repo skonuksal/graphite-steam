@@ -320,7 +320,27 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 	--color-greyneutral-11: var(--gr-text-2) !important;
 	--color-greyneutral-12: color-mix(in srgb, var(--gr-text-2) 50%, var(--gr-text)) !important;
 
-	/* accent ramp (Valve blue -> Graphite accent) */
+	--color-text-light-title: var(--gr-text) !important;
+	--color-text-light-subtitle: color-mix(in srgb, var(--gr-text) 70%, var(--gr-text-2)) !important;
+	--color-text-light-body: var(--gr-text-2) !important;
+	--color-text-light-description: var(--gr-text-2) !important;
+	--color-text-light-note: var(--gr-text-3) !important;
+
+	--font-family: var(--gr-font) !important;
+	--radius-sm: var(--gr-radius-sm) !important;
+	--radius-md: var(--gr-radius-sm) !important;
+	--radius-lg: var(--gr-radius) !important;
+	--control-radius: var(--gr-radius-sm) !important;
+	--footer-bg-color: var(--gr-bg) !important;
+}
+
+/* accent ramp (Valve blue -> Graphite accent). Newer pages also set the
+   scale locally on a component (data-accent-color="blue" on the page root,
+   "green" on market and workshop actions), which beats :root, so those get
+   the same values. */
+:root:root:root,
+:root:root [data-accent-color="blue"],
+:root:root [data-accent-color="green"] {
 	--color-accent-1: color-mix(in srgb, var(--gr-accent) 6%, var(--gr-bg)) !important;
 	--color-accent-2: color-mix(in srgb, var(--gr-accent) 10%, var(--gr-bg)) !important;
 	--color-accent-3: color-mix(in srgb, var(--gr-accent) 16%, var(--gr-bg)) !important;
@@ -334,19 +354,13 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 	--color-accent-11: color-mix(in srgb, var(--gr-accent) 70%, white) !important;
 	--color-accent-12: color-mix(in srgb, var(--gr-accent) 35%, white) !important;
 	--color-accent-contrast: var(--gr-bg) !important;
+}
 
-	--color-text-light-title: var(--gr-text) !important;
-	--color-text-light-subtitle: color-mix(in srgb, var(--gr-text) 70%, var(--gr-text-2)) !important;
-	--color-text-light-body: var(--gr-text-2) !important;
-	--color-text-light-description: var(--gr-text-2) !important;
-	--color-text-light-note: var(--gr-text-3) !important;
-
-	--font-family: var(--gr-font) !important;
-	--radius-sm: var(--gr-radius-sm) !important;
-	--radius-md: var(--gr-radius-sm) !important;
-	--radius-lg: var(--gr-radius) !important;
-	--control-radius: var(--gr-radius-sm) !important;
-	--footer-bg-color: var(--gr-bg) !important;
+/* neutral color schemes ("dull", "greyneutral": secondary buttons) take the
+   grey ramp above; their text on that grey is light, not the accent's dark */
+:root:root [data-accent-color="dull"],
+:root:root [data-accent-color="greyneutral"] {
+	--color-accent-contrast: var(--gr-text) !important;
 }
 
 /* New community template (React): page wrapper and hero band use fixed colors */
@@ -365,13 +379,24 @@ body:has(#CommunityTemplate) {
 #CommunityTemplate > .noOpinionatedGlobalStyles > div > div > div > div > div:first-of-type {
 	background-image: none !important;
 }
-/* header box inside the hero ("Steam Community Market" + search) */
-#CommunityTemplate > .noOpinionatedGlobalStyles > div > div > div > div > div:first-of-type > div > div:first-child {
-	background: var(--gr-surface-2) !important;
+/* the header (found by web-recolor.js: the element that sets
+   --header-fill-opacity): no green fill, glow or noise; its green subtitle
+   and the green glows behind sections become neutral */
+.gr-ct-head {
+	--header-fill-opacity: 0 !important;
+}
+.gr-ct-head::after {
+	display: none !important;
+}
+.gr-ct-sub {
+	color: var(--gr-text-3) !important;
+}
+.gr-ct-glow {
 	background-image: none !important;
-	border: 1px solid var(--gr-border) !important;
-	border-radius: var(--gr-radius-lg) !important;
-	box-shadow: none !important;
+}
+/* animated "pixel" squares around header and sections */
+#CommunityTemplate [style*="--blocks-display"] {
+	display: none !important;
 }
 
 /* Shared base for Valve web pages shown inside the client (store, community).
@@ -1191,6 +1216,38 @@ form[role="search"] button::before {
 }
 .VideoRow [class*="Panel"] {
 	background-image: none !important;
+}
+
+/* --- Creator pages (/dlc, /publisher, /developer, /franchise): tabs, filters ---- */
+.navigation_bar a {
+	border-radius: var(--gr-radius-sm) !important;
+	color: var(--gr-text-2) !important;
+	letter-spacing: 0.04em;
+	transition: background var(--gr-fast) var(--gr-ease), color var(--gr-fast) var(--gr-ease);
+}
+.navigation_bar a:hover {
+	background: var(--gr-hover) !important;
+	color: var(--gr-text) !important;
+}
+.navigation_bar a.selected {
+	background: var(--gr-active) !important;
+	color: var(--gr-text) !important;
+}
+.browse_tabs a {
+	border-radius: var(--gr-radius-sm) var(--gr-radius-sm) 0 0 !important;
+	color: var(--gr-text-2) !important;
+}
+.browse_tabs a:hover {
+	color: var(--gr-text) !important;
+}
+.browse_tabs a.selected,
+.browse_ctn_background {
+	background: var(--gr-surface) !important;
+	background-image: none !important;
+	color: var(--gr-text) !important;
+}
+.filter_ctn h4 {
+	color: var(--gr-text-3) !important;
 }
 
 /* Store search and the list pages built on it (Topseller, new releases,
@@ -2181,6 +2238,13 @@ a:hover .gr-nt-card {
 }
 .gr-nt-side > :last-child a:hover {
 	color: var(--gr-accent) !important;
+}
+
+/* "Early access review" label on review cards */
+.early_access_review {
+	border-color: var(--gr-border) !important;
+	background: var(--gr-surface-3) !important;
+	color: var(--gr-text-3) !important;
 }
 
 /* Inventory, trade offers and other "small header" profile subpages. */
@@ -3562,6 +3626,58 @@ h1.market_header,
 }
 .badge_progress_card {
 	border-radius: 4px;
+}
+
+/* --- App hub: guides home (/app/<id>/guides) ------------------------------- */
+/* Valve's blue backdrop images behind the categories and the "learn more" card */
+.apphub_Guides .detailBox,
+.apphub_Guides .searchTextContainer {
+	background-image: none !important;
+}
+.apphub_Guides .guides_home_section_title {
+	color: var(--gr-text) !important;
+	font-weight: 600 !important;
+}
+.apphub_Guides .guides_home_section_title .guides_home_section_desc {
+	color: var(--gr-text-3) !important;
+	font-weight: 400 !important;
+}
+.apphub_Guides .guideInfo {
+	box-sizing: border-box;
+	padding: 14px 16px !important;
+	border: 1px solid var(--gr-border) !important;
+	border-radius: var(--gr-radius) !important;
+	background: var(--gr-surface-2) !important;
+	cursor: pointer;
+	transition: background var(--gr-fast) var(--gr-ease);
+}
+.apphub_Guides .guideInfo:hover {
+	background: var(--gr-surface-3) !important;
+}
+.apphub_Guides .guideInfoTitle {
+	color: var(--gr-text) !important;
+	font-size: 13px !important;
+	font-weight: 500 !important;
+}
+/* category tiles: Valve's blue icons in grey, rounded tiles */
+.apphub_Guides .guide_home_category_selection {
+	border-color: var(--gr-border) !important;
+	border-radius: var(--gr-radius-sm) !important;
+	overflow: hidden;
+	transition: background var(--gr-fast) var(--gr-ease);
+}
+.apphub_Guides .guide_home_category_selection:hover {
+	background: var(--gr-surface-3) !important;
+}
+.apphub_Guides img.guide_category_icon {
+	filter: grayscale(1) brightness(1.1);
+	opacity: 0.85;
+}
+/* the search button (a blue picture): an icon-sized grey square */
+.apphub_Guides img.searchTextSubmitImg {
+	filter: grayscale(1) brightness(1.3);
+	opacity: 0.7;
+	cursor: pointer;
 }
 
 /* Steam Workshop: home, per-game browse pages, item pages. */
@@ -8079,6 +8195,40 @@ a.communitylink_achievement_more,
 	overflow: hidden;
 }
 
+/* --- Small labels and buttons Valve still paints blue ----------------------------- */
+/* "Follow" on developer / publisher shelves ("More from ...") */
+.FollowButton {
+	background: var(--gr-surface-3) !important;
+	background-image: none !important;
+	border-color: var(--gr-border) !important;
+	color: var(--gr-text) !important;
+}
+.FollowButton:hover {
+	background: color-mix(in srgb, var(--gr-text) 10%, var(--gr-surface-3)) !important;
+}
+/* the reason above a DLC ("Recommended") */
+.dlc_highlight_reason {
+	background: color-mix(in srgb, var(--gr-accent) 18%, var(--gr-surface-3)) !important;
+	color: var(--gr-accent) !important;
+	border-radius: 4px !important;
+}
+/* Steam Awards banner ("Winner", the award's name) */
+[class*="steamawards"][class*="_app_banner_winner"] {
+	background: color-mix(in srgb, var(--gr-accent) 22%, var(--gr-surface-3)) !important;
+	color: var(--gr-text) !important;
+}
+[class*="steamawards"][class*="_app_banner_header"] {
+	color: var(--gr-text) !important;
+}
+[class*="steamawards"][class*="_app_square_ctn"] {
+	border-color: var(--gr-border) !important;
+}
+/* corner flag "On wishlist" on capsules */
+.ds_flag.ds_wishlist_flag {
+	background-color: var(--gr-accent) !important;
+	color: var(--gr-bg) !important;
+}
+
 /* --- Steam Support (help.steampowered.com) ----------------------------------
    Valve's wizard: a title, a breadcrumb, lists of large buttons (products,
    topics, options) and forms. Here: the Graphite look of the client, cards
@@ -8740,6 +8890,17 @@ body.v6.responsive_page:has(#help_home_block, #wizard_contents),
 }
 .gr-addcart .gr-addcart-go:hover > span {
 	background: var(--gr-accent-strong) !important;
+}
+
+/* Valve's yellow notice bar ("One or more of the items below have changed in
+   price"): still a warning, but a calm one */
+.gr-cart .gr-cart-page .gr-cart-note {
+	padding: 10px 14px !important;
+	border: 1px solid color-mix(in srgb, #ffc82c 30%, var(--gr-border)) !important;
+	border-left: 3px solid #ffc82c !important;
+	border-radius: var(--gr-radius-sm) !important;
+	background: color-mix(in srgb, #ffc82c 9%, var(--gr-surface)) !important;
+	color: #ffd479 !important;
 }
 
 /* Checkout (checkout.steampowered.com/checkout).

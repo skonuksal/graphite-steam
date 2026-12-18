@@ -82,7 +82,7 @@
 		const bg = parse(cs.backgroundColor);
 		if (bg && bg.a > 0.05) {
 			if (isSurfaceBlue(bg)) set.push(['background-color', alpha(surface(lum(bg)), bg.a)]);
-			else if (isBrightBlue(bg)) set.push(['background-color', 'var(--gr-accent)'], ['color', 'var(--gr-bg)']);
+			else if (isBrightBlue(bg)) set.push(...brightFill(el));
 		}
 
 		const img = cs.backgroundImage;
@@ -94,7 +94,7 @@
 				const opaque = stops.filter(c => c.a > 0.5);
 				if (opaque.length) {
 					const avg = opaque.reduce((s, c) => s + lum(c), 0) / opaque.length;
-					if (opaque.some(isBrightBlue)) set.push(['background-color', 'var(--gr-accent)'], ['color', 'var(--gr-bg)']);
+					if (opaque.some(isBrightBlue)) set.push(...brightFill(el));
 					else set.push(['background-color', `var(${surface(avg)})`]);
 				}
 			}
@@ -103,7 +103,7 @@
 		for (const side of ['top', 'right', 'bottom', 'left']) {
 			if (cs[`border-${side}-style`] === 'none' || cs[`border-${side}-width`] === '0px') continue;
 			const c = parse(cs[`border-${side}-color`]);
-			if (c && c.a > 0.05 && (isSurfaceBlue(c) || isBrightBlue(c))) set.push([`border-${side}-color`, 'var(--gr-border)']);
+			if (c && c.a > 0.05 && (isSurfaceBlue(c) || isBrightBlue(c) || isGreyBlueText(c) || isPaleBlue(c))) set.push([`border-${side}-color`, 'var(--gr-border)']);
 		}
 
 		textColor(el, cs, set);
@@ -113,12 +113,48 @@
 		if (el.dataset) el.dataset[DONE] = '1';
 	}
 
-	// light-blue link / label text -> accent (only leaf-ish text elements)
+	// a bright Steam blue fill: buttons and badges become the accent; a large
+	// area (a highlighted chart range, a panel) only an accent tint, its text
+	// stays as it is
+	function brightFill(el) {
+		const r = el.getBoundingClientRect();
+		if (r.width > 220 && r.height > 100) return [['background-color', 'color-mix(in srgb, var(--gr-accent) 14%, var(--gr-surface-2))']];
+		return [['background-color', 'var(--gr-accent)'], ['color', 'var(--gr-bg)']];
+	}
+
+	// the review chart's zoom connector: a large SVG polygon in Valve blue-grey,
+	// tinted like the zoomed range it leads to (icons are left alone)
+	function svgFill(el) {
+		if (el.dataset[DONE]) return;
+		el.dataset[DONE] = '1';
+		const c = parse(getComputedStyle(el).fill);
+		if (!c || c.a < 0.05 || !isSurfaceBlue(c)) return;
+		const r = el.getBoundingClientRect();
+		if (r.width > 16 && r.height > 60) el.style.setProperty('fill', 'color-mix(in srgb, var(--gr-accent) 14%, var(--gr-surface-2))', 'important');
+	}
+
+	// light-blue link / label text -> accent (only leaf-ish text elements);
+	// Valve's grey-blue body text (#c6d4df, #8091a2 ...) -> Graphite's text greys
 	function textColor(el, cs, set) {
 		if (set.some(([p]) => p === 'color') || el.childElementCount > 1) return;
 		const t = parse(cs.color);
-		if (t && t.b > 170 && t.b - t.r > 60 && lum(t) > 0.35) set.push(['color', 'var(--gr-accent)']);
+		if (!t || t.a < 0.3) return;
+		// (paragraphs in Valve's light blue, like guide descriptions, read as
+		// body text, not as links)
+		if (t.b > 170 && t.b - t.r > 60 && lum(t) > 0.35) { set.push(['color', el.textContent.trim().length > 80 ? 'var(--gr-text-2)' : 'var(--gr-accent)']); return; }
+		if (isGreyBlueText(t)) {
+			const l = lum(t);
+			set.push(['color', `var(${l > 0.86 ? '--gr-text' : l > 0.6 ? '--gr-text-2' : '--gr-text-3'})`]);
+		}
 	}
+	// a light, clearly blue line color (#86b5d9 around Valve's review panels)
+	const isPaleBlue = c => c.b > 170 && c.b - c.r > 40 && c.b >= c.g && lum(c) > 0.4;
+	// a grey with a clear blue cast, as Valve's text colors have; saturated
+	// blues (links, rarity) and other hues are left to the rules above
+	const isGreyBlueText = c => {
+		const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b);
+		return c.b === mx && c.b - c.r >= 12 && (mx - mn) / mx < 0.32 && lum(c) > 0.3;
+	};
 
 	/*
 	 * Structure hooks. Some React pages are worth a real redesign, but their
@@ -232,6 +268,11 @@
 				const cs = getComputedStyle(d);
 				if (cs.position === 'absolute' && cs.backgroundImage !== 'none') addCls(d, 'gr-cart-backdrop');
 			}
+		}
+		// Valve's yellow notice bar ("items have changed in price since ...")
+		for (const d of page.querySelectorAll('div:not(.gr-cart-note)')) {
+			const c = parse(getComputedStyle(d).backgroundColor);
+			if (c && c.a > 0.5 && c.r > 220 && c.g > 160 && c.b < 110 && d.textContent.trim()) addCls(d, 'gr-cart-note');
 		}
 		// breadcrumb ("Home > Your Shopping Cart") and the page title under it
 		const home = [...page.querySelectorAll('a[href="https://store.steampowered.com/"]:not([data-accent-color])')].find(a => fs(a) < 14);
@@ -663,6 +704,37 @@
 		}
 	}
 
+	// new community template (React: market, workshop ...): Valve's green
+	// header band and glows. The header is the element that sets
+	// --header-fill-opacity (its fill, glow and noise use it); green texts
+	// in it and green-only radial glows behind sections are tagged for the
+	// CSS (web-tokens.css). Item cards keep their rarity gradients.
+	const isGreen = c => {
+		const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b);
+		return mx > 0 && c.g === mx && c.g - c.b > 25 && (mx - mn) / mx > 0.25;
+	};
+	function hookCommunityTemplate() {
+		const ct = document.getElementById('CommunityTemplate');
+		if (!ct) return;
+		for (const el of ct.querySelectorAll('div:not([data-gr-ct])')) {
+			el.dataset.grCt = '';
+			const cs = getComputedStyle(el);
+			const fill = cs.getPropertyValue('--header-fill-opacity').trim();
+			if (fill && el.parentElement && getComputedStyle(el.parentElement).getPropertyValue('--header-fill-opacity').trim() !== fill) {
+				hook(el, 'gr-ct-head');
+				for (const t of el.querySelectorAll('span, p, div')) {
+					const c = !t.childElementCount && t.textContent.trim() && parse(getComputedStyle(t).color);
+					if (c && isGreen(c)) addCls(t, 'gr-ct-sub');
+				}
+			}
+			const img = cs.backgroundImage;
+			if (img.includes('radial-gradient') && !img.includes('url(') && !el.closest('a[href*="/listings/"]')) {
+				const stops = [...img.matchAll(/rgba?\([^)]+\)/g)].map(m => parse(m[0])).filter(c => c && c.a > 0.05);
+				if (stops.length && stops.every(isGreen)) addCls(el, 'gr-ct-glow');
+			}
+		}
+	}
+
 	// community notifications (".../notifications", the bell's "View All"):
 	// header, entry cards and the filter column next to them
 	function hookNotifications() {
@@ -895,12 +967,13 @@
 	function flush(deadline) {
 		scheduled = false;
 		const t0 = performance.now();
-		try { hookWishlist(); hookCart(); hookAddCart(); hookSpecials(); hookGallery(); hookReviews(); hookAwardDialog(); hookCharts(); hookStoreNav(); hookNewsHub(); hookNotifications(); hookEventModal(); hookStoreHome(); hookAppPage(); hookHub(); } catch (e) { /* never break the page */ }
+		try { hookWishlist(); hookCart(); hookAddCart(); hookSpecials(); hookGallery(); hookReviews(); hookAwardDialog(); hookCharts(); hookStoreNav(); hookNewsHub(); hookNotifications(); hookCommunityTemplate(); hookEventModal(); hookStoreHome(); hookAppPage(); hookHub(); } catch (e) { /* never break the page */ }
 		for (const root of queue) {
 			queue.delete(root);
 			if (!root.isConnected) continue;
 			recolor(root);
 			for (const el of root.querySelectorAll('*')) {
+				if (el instanceof SVGPolygonElement) { svgFill(el); continue; }
 				if (el instanceof SVGElement || el.tagName === 'IMG' || el.tagName === 'VIDEO' || el.tagName === 'CANVAS') continue;
 				recolor(el);
 			}

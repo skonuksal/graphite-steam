@@ -470,3 +470,14 @@
 .gr-addcart .gr-addcart-go:hover > span {
 	background: var(--gr-accent-strong) !important;
 }
+
+/* Valve's yellow notice bar ("One or more of the items below have changed in
+   price"): still a warning, but a calm one */
+.gr-cart .gr-cart-page .gr-cart-note {
+	padding: 10px 14px !important;
+	border: 1px solid color-mix(in srgb, #ffc82c 30%, var(--gr-border)) !important;
+	border-left: 3px solid #ffc82c !important;
+	border-radius: var(--gr-radius-sm) !important;
+	background: color-mix(in srgb, #ffc82c 9%, var(--gr-surface)) !important;
+	color: #ffd479 !important;
+}

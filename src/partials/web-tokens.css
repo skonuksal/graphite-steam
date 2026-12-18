@@ -32,7 +32,27 @@
 	--color-greyneutral-11: var(--gr-text-2) !important;
 	--color-greyneutral-12: color-mix(in srgb, var(--gr-text-2) 50%, var(--gr-text)) !important;
 
-	/* accent ramp (Valve blue -> Graphite accent) */
+	--color-text-light-title: var(--gr-text) !important;
+	--color-text-light-subtitle: color-mix(in srgb, var(--gr-text) 70%, var(--gr-text-2)) !important;
+	--color-text-light-body: var(--gr-text-2) !important;
+	--color-text-light-description: var(--gr-text-2) !important;
+	--color-text-light-note: var(--gr-text-3) !important;
+
+	--font-family: var(--gr-font) !important;
+	--radius-sm: var(--gr-radius-sm) !important;
+	--radius-md: var(--gr-radius-sm) !important;
+	--radius-lg: var(--gr-radius) !important;
+	--control-radius: var(--gr-radius-sm) !important;
+	--footer-bg-color: var(--gr-bg) !important;
+}
+
+/* accent ramp (Valve blue -> Graphite accent). Newer pages also set the
+   scale locally on a component (data-accent-color="blue" on the page root,
+   "green" on market and workshop actions), which beats :root, so those get
+   the same values. */
+:root:root:root,
+:root:root [data-accent-color="blue"],
+:root:root [data-accent-color="green"] {
 	--color-accent-1: color-mix(in srgb, var(--gr-accent) 6%, var(--gr-bg)) !important;
 	--color-accent-2: color-mix(in srgb, var(--gr-accent) 10%, var(--gr-bg)) !important;
 	--color-accent-3: color-mix(in srgb, var(--gr-accent) 16%, var(--gr-bg)) !important;
@@ -46,19 +66,13 @@
 	--color-accent-11: color-mix(in srgb, var(--gr-accent) 70%, white) !important;
 	--color-accent-12: color-mix(in srgb, var(--gr-accent) 35%, white) !important;
 	--color-accent-contrast: var(--gr-bg) !important;
+}
 
-	--color-text-light-title: var(--gr-text) !important;
-	--color-text-light-subtitle: color-mix(in srgb, var(--gr-text) 70%, var(--gr-text-2)) !important;
-	--color-text-light-body: var(--gr-text-2) !important;
-	--color-text-light-description: var(--gr-text-2) !important;
-	--color-text-light-note: var(--gr-text-3) !important;
-
-	--font-family: var(--gr-font) !important;
-	--radius-sm: var(--gr-radius-sm) !important;
-	--radius-md: var(--gr-radius-sm) !important;
-	--radius-lg: var(--gr-radius) !important;
-	--control-radius: var(--gr-radius-sm) !important;
-	--footer-bg-color: var(--gr-bg) !important;
+/* neutral color schemes ("dull", "greyneutral": secondary buttons) take the
+   grey ramp above; their text on that grey is light, not the accent's dark */
+:root:root [data-accent-color="dull"],
+:root:root [data-accent-color="greyneutral"] {
+	--color-accent-contrast: var(--gr-text) !important;
 }
 
 /* New community template (React): page wrapper and hero band use fixed colors */
@@ -77,11 +91,22 @@ body:has(#CommunityTemplate) {
 #CommunityTemplate > .noOpinionatedGlobalStyles > div > div > div > div > div:first-of-type {
 	background-image: none !important;
 }
-/* header box inside the hero ("Steam Community Market" + search) */
-#CommunityTemplate > .noOpinionatedGlobalStyles > div > div > div > div > div:first-of-type > div > div:first-child {
-	background: var(--gr-surface-2) !important;
+/* the header (found by web-recolor.js: the element that sets
+   --header-fill-opacity): no green fill, glow or noise; its green subtitle
+   and the green glows behind sections become neutral */
+.gr-ct-head {
+	--header-fill-opacity: 0 !important;
+}
+.gr-ct-head::after {
+	display: none !important;
+}
+.gr-ct-sub {
+	color: var(--gr-text-3) !important;
+}
+.gr-ct-glow {
 	background-image: none !important;
-	border: 1px solid var(--gr-border) !important;
-	border-radius: var(--gr-radius-lg) !important;
-	box-shadow: none !important;
+}
+/* animated "pixel" squares around header and sections */
+#CommunityTemplate [style*="--blocks-display"] {
+	display: none !important;
 }

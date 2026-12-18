@@ -2614,3 +2614,37 @@ a.communitylink_achievement_more,
 	text-align: center;
 	overflow: hidden;
 }
+
+/* --- Small labels and buttons Valve still paints blue ----------------------------- */
+/* "Follow" on developer / publisher shelves ("More from ...") */
+.FollowButton {
+	background: var(--gr-surface-3) !important;
+	background-image: none !important;
+	border-color: var(--gr-border) !important;
+	color: var(--gr-text) !important;
+}
+.FollowButton:hover {
+	background: color-mix(in srgb, var(--gr-text) 10%, var(--gr-surface-3)) !important;
+}
+/* the reason above a DLC ("Recommended") */
+.dlc_highlight_reason {
+	background: color-mix(in srgb, var(--gr-accent) 18%, var(--gr-surface-3)) !important;
+	color: var(--gr-accent) !important;
+	border-radius: 4px !important;
+}
+/* Steam Awards banner ("Winner", the award's name) */
+[class*="steamawards"][class*="_app_banner_winner"] {
+	background: color-mix(in srgb, var(--gr-accent) 22%, var(--gr-surface-3)) !important;
+	color: var(--gr-text) !important;
+}
+[class*="steamawards"][class*="_app_banner_header"] {
+	color: var(--gr-text) !important;
+}
+[class*="steamawards"][class*="_app_square_ctn"] {
+	border-color: var(--gr-border) !important;
+}
+/* corner flag "On wishlist" on capsules */
+.ds_flag.ds_wishlist_flag {
+	background-color: var(--gr-accent) !important;
+	color: var(--gr-bg) !important;
+}

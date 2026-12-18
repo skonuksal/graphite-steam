@@ -379,3 +379,10 @@ a:hover .gr-nt-card {
 .gr-nt-side > :last-child a:hover {
 	color: var(--gr-accent) !important;
 }
+
+/* "Early access review" label on review cards */
+.early_access_review {
+	border-color: var(--gr-border) !important;
+	background: var(--gr-surface-3) !important;
+	color: var(--gr-text-3) !important;
+}

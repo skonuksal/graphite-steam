@@ -467,3 +467,35 @@ form[role="search"] button::before {
 .VideoRow [class*="Panel"] {
 	background-image: none !important;
 }
+
+/* --- Creator pages (/dlc, /publisher, /developer, /franchise): tabs, filters ---- */
+.navigation_bar a {
+	border-radius: var(--gr-radius-sm) !important;
+	color: var(--gr-text-2) !important;
+	letter-spacing: 0.04em;
+	transition: background var(--gr-fast) var(--gr-ease), color var(--gr-fast) var(--gr-ease);
+}
+.navigation_bar a:hover {
+	background: var(--gr-hover) !important;
+	color: var(--gr-text) !important;
+}
+.navigation_bar a.selected {
+	background: var(--gr-active) !important;
+	color: var(--gr-text) !important;
+}
+.browse_tabs a {
+	border-radius: var(--gr-radius-sm) var(--gr-radius-sm) 0 0 !important;
+	color: var(--gr-text-2) !important;
+}
+.browse_tabs a:hover {
+	color: var(--gr-text) !important;
+}
+.browse_tabs a.selected,
+.browse_ctn_background {
+	background: var(--gr-surface) !important;
+	background-image: none !important;
+	color: var(--gr-text) !important;
+}
+.filter_ctn h4 {
+	color: var(--gr-text-3) !important;
+}
