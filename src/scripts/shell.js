@@ -264,9 +264,12 @@
 	const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 	const parse = (html) => new DOMParser().parseFromString(String(html || ''), 'text/html');
 	const details = {};
+	// the store's country, for prices in its currency: without cc, appdetails
+	// can answer from a cache of another region (prices in RM, R$ ...)
+	const cc = (() => { try { return JSON.parse(document.getElementById('application_config').dataset.config).COUNTRY || ''; } catch (e) { return ''; } })();
 	const getDetails = (id) =>
 		details[id] ||
-		(details[id] = fetch('/api/appdetails?appids=' + id + '&l=' + (de ? 'german' : 'english'))
+		(details[id] = fetch('/api/appdetails?appids=' + id + '&l=' + (de ? 'german' : 'english') + (cc ? '&cc=' + encodeURIComponent(cc) : ''))
 			.then((r) => r.json())
 			.then((j) => (j && j[id] && j[id].success ? j[id].data : null))
 			.catch(() => null));
@@ -299,6 +302,19 @@
 		}
 		return null;
 	}
+	// Valve sends some labels as tokens (#LABEL_JUST_UPDATED); the page's
+	// LocalizationManager knows some of them. The rest become plain words on
+	// English pages; elsewhere the caller falls back to "Recommended".
+	const tokenLabel = s => {
+		if (!s || s[0] !== '#') return s || '';
+		try {
+			const v = window.LocalizationManager && window.LocalizationManager.LocalizeIfToken(s);
+			if (v && v[0] !== '#') return v;
+		} catch (e) { /* not localized */ }
+		if (de || language) return '';
+		const words = s.replace(/^#(LABEL_)?/i, '').replace(/_/g, ' ').toLowerCase().trim();
+		return words.charAt(0).toUpperCase() + words.slice(1);
+	};
 	function collectHub() {
 		const caps = hubCapsules(hubSection());
 		if (!caps) return [];
@@ -312,7 +328,7 @@
 				id: String(c.id),
 				href: '/app/' + c.id + '/',
 				name: '', tags: [], price: '', free: false, shot: '', cap: '',
-				label: r.reason === 4 ? T.top : r.reason === 0 && r.statusString ? r.statusString : T.rec,
+				label: r.reason === 4 ? T.top : (r.reason === 0 && tokenLabel(r.statusString)) || T.rec,
 				sub: r.reason === 3 ? T.recSub : '',
 				hub: true,
 			});
