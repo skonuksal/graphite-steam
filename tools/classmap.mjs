@@ -69,7 +69,9 @@ export function makeResolver(modules) {
 }
 
 // token ("Key" or "Key@Anchor") -> classes, as resolved on the last webpack
-// client (recovered from the build shipped with Graphite 2.2.1)
+// client (recovered from the build shipped with Graphite 2.2.1). Millennium
+// maps these to the current client; for the few it has no entry for, the
+// current client's class (short, ending in "-") is listed as well.
 export function loadSnapshot() {
   const file = path.join(path.dirname(fileURLToPath(import.meta.url)), 'classmap-snapshot.json');
   return JSON.parse(fs.readFileSync(file, 'utf8'));

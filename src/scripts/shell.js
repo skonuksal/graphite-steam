@@ -6,14 +6,17 @@
 (() => {
 	const h = location.hostname;
 	if (h !== 'store.steampowered.com' && h !== 'steamcommunity.com' && h !== 'help.steampowered.com') return;
+	// The browser in the game overlay has no side column of ours: there the page
+	// keeps its own navigation, and nav.js adds the community's.
+	if (/GameOverlay/i.test(navigator.userAgent)) return;
 	window.__graphiteShellPage = true;
 	// In the main window the page sits in Graphite's rounded frame (16px radius,
 	// 1px border), but Steam's browser view is square. So the page paints the
 	// frame's corners itself: window background outside the curve, the border
 	// line along it. The window scrollbar would sit in a 10px column of its own
 	// between page and border, so it is hidden and a thumb floats over the page
-	// instead (below). Not in the game overlay or in frames.
-	const framed = window.top === window && !/GameOverlay/i.test(navigator.userAgent);
+	// instead (below). Not in frames.
+	const framed = window.top === window;
 	const frame = `
 		html::after {
 			content: ''; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
@@ -261,7 +264,7 @@
 		.gr-shero-chips a { height: 34px; padding: 0 14px; box-sizing: border-box; display: inline-flex; align-items: center; border: 1px solid var(--gr-border); border-radius: 999px; background: var(--gr-surface-2); color: var(--gr-text-2) !important; font-size: 13px; text-decoration: none; transition: background .15s ease, color .15s ease; }
 		.gr-shero-chips a:hover { background: var(--gr-surface-3, #1c1c22); color: var(--gr-text) !important; }
 	`;
-	const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+	const esc = (s) => String(s ?? '').replace(/[&<>\x22]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 	const parse = (html) => new DOMParser().parseFromString(String(html || ''), 'text/html');
 	const details = {};
 	// the store's country, for prices in its currency: without cc, appdetails
@@ -747,7 +750,7 @@
 
 	const qs = (sel, root = document) => root.querySelector(sel);
 	const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-	const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+	const esc = s => String(s).replace(/[&<>\x22]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 	/* --- Where are we? --------------------------------------------------------------- */
 	const TABS = '.$(SuperNav) > .$(SuperNavMenu)';

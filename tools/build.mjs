@@ -64,7 +64,8 @@ function resolveTokens(css, entry) {
     }
     // With an explicit anchor, several hits are copies of the same module in
     // different bundles (sp.js / library.js) - match all of them silently.
-    if (!token.includes('@')) problems.set(token, `${entry}: "${token}" matches ${hits.length} modules - consider an @Anchor`);
+    // The snapshot has no modules to mix up: there it is old and new names.
+    if (modules.length && !token.includes('@')) problems.set(token, `${entry}: "${token}" matches ${hits.length} modules - consider an @Anchor`);
     // ambiguous: the token is always used right after a "." so we emit a
     // class list wrapped in :is() by replacing the leading dot below
     return `\u0000${hits.join('\u0001')}\u0000`;

@@ -169,6 +169,35 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 .DialogButton:disabled {
 	opacity: 0.45 !important;
 }
+/* Where Steam says something with the button's background alone, it needs to
+   survive the rules above: the open tab, a switched on option (game servers,
+   overlay timer), the main button of a clip */
+.DialogButton:is(.Active, .Selected, .Toggled, .SearchActive, .NewSearchButton) {
+	background: color-mix(in srgb, var(--gr-accent) 24%, var(--gr-surface-3)) !important;
+	color: var(--gr-text) !important;
+}
+._1QKfKWJJ6ylUeHxgcszmQn.DialogButton {
+	background: var(--gr-accent) !important;
+	color: var(--gr-bg) !important;
+}
+._1QKfKWJJ6ylUeHxgcszmQn.DialogButton:hover {
+	background: var(--gr-accent-strong) !important;
+}
+/* Steam's hovered and focused buttons are light, with dark icons and text */
+.DialogButton:hover > svg {
+	color: inherit !important;
+}
+.BasicUI .DialogButton.gpfocus:not(.Primary, .Destructive) {
+	background: var(--gr-text) !important;
+	color: var(--gr-bg) !important;
+}
+/* Soundtrack controls: plain icons, and Steam hides the disabled ones */
+._3DLyrg7YP5cNP9HKda62qd .DialogButton {
+	background: transparent !important;
+}
+._3DLyrg7YP5cNP9HKda62qd .DialogButton:disabled {
+	opacity: 0 !important;
+}
 
 /* --- Inputs -------------------------------------------------------------- */
 .DialogInput,
@@ -333,6 +362,40 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 	background: var(--gr-bg) !important;
 }
 
+/* --- Millennium's error box ------------------------------------------------ */
+/* When a part of Millennium itself fails to load, its sidebar leaves an error
+   box next to Steam's whole UI, in the same row: it took half the window. As a
+   card in the corner Steam stays usable, and the text and buttons are there. */
+._1ENHEsrSLcTRtPQFl1F-wL:has(> .MillenniumErrorBoundary) {
+	overflow: hidden !important;
+}
+._1ENHEsrSLcTRtPQFl1F-wL > .MillenniumErrorBoundary {
+	position: fixed !important;
+	right: calc(var(--gr-shell-dock, 0px) + 16px); /* beside the friends dock */
+	bottom: 64px; /* above Steam's bottom bar (Classic) */
+	z-index: 9999;
+	box-sizing: border-box;
+	width: 420px;
+	max-height: 260px;
+	margin: 0 !important;
+	padding: 12px 14px;
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	background: var(--gr-surface-2) !important;
+	box-shadow: var(--gr-shadow);
+	font-size: 12px !important;
+}
+._1ENHEsrSLcTRtPQFl1F-wL > .MillenniumErrorBoundary h1 {
+	font-size: 14px !important;
+}
+/* Store and community pages are drawn over this window, only a strip of the
+   card would stick out, and on the Graphite page it would lie on the reload
+   button: there it waits for the library. */
+.gr-shell-web ._1ENHEsrSLcTRtPQFl1F-wL > .MillenniumErrorBoundary,
+.gr-gs-open ._1ENHEsrSLcTRtPQFl1F-wL > .MillenniumErrorBoundary {
+	display: none !important;
+}
+
 /* --- Root menus (Steam / View / Friends / Games / Help) ------------------- */
 ._2UyOBeiSdBayaFdRa39N2O {
 	color: var(--gr-text-3) !important;
@@ -340,7 +403,7 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 	transition: color var(--gr-fast) var(--gr-ease);
 }
 ._2UyOBeiSdBayaFdRa39N2O:hover,
-._2UyOBeiSdBayaFdRa39N2O._3rgV8pPmQvZC-01x9l-q-N {
+._2UyOBeiSdBayaFdRa39N2O:is(._3rgV8pPmQvZC-01x9l-q-N,._--XFGHAJq5c-) {
 	color: var(--gr-text) !important;
 }
 .bSKGlAJG2UVWTsntEJY2v .GG9wVQz6PLlhGHlJyZh4E {
@@ -620,7 +683,7 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 
 /* Library: left game list. */
 
-:is(._3ub8asusiEC9WIdLh7pGDd,._3xRRJfD2xy95i9NhJxLTp0) {
+:is(._3ub8asusiEC9WIdLh7pGDd,._3xRRJfD2xy95i9NhJxLTp0,.vkanknXlxnc-) {
 	background: var(--gr-bg) !important;
 }
 
@@ -694,7 +757,7 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 	transition: opacity var(--gr-fast) var(--gr-ease);
 }
 ._3mzKdQXht__YHo6PX1LmB6:hover,
-._3mzKdQXht__YHo6PX1LmB6._1QFFkxM5hw-43miIiylbwq {
+._3mzKdQXht__YHo6PX1LmB6:is(._1QFFkxM5hw-43miIiylbwq,.RQcpt2-HN6o-) {
 	opacity: 1;
 }
 
@@ -814,9 +877,9 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 }
 
 /* Steam's generic page scroller (home, collections, app page) */
-._3VQUewWB8g6Z5qB4C7dGFr,
-._3lDczhulqraStjCitLYJ1K,
-._3lDczhulqraStjCitLYJ1K._2l416KfEtI4CL0mCUEmOBw {
+:is(._3VQUewWB8g6Z5qB4C7dGFr,.CejrUD0B-k8-),
+:is(._3lDczhulqraStjCitLYJ1K,.xOfwJtO8ewM-),
+:is(._3lDczhulqraStjCitLYJ1K,.xOfwJtO8ewM-)._2l416KfEtI4CL0mCUEmOBw {
 	background: var(--gr-surface) !important;
 }
 /* "Scroll to top": a small pill over the page instead of a blue band */
@@ -1542,7 +1605,7 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 }
 
 /* Trading cards / workshop backgrounds */
-._176QJCynkEUSdR_-9btdAW {
+:is(._176QJCynkEUSdR_-9btdAW,._16XMX-NFf5I-) {
 	background: transparent !important;
 }
 ._2DUDvAhXoEOSsd8GTIsKLY {
@@ -1777,6 +1840,10 @@ body.ContextMenuPopupBody .PP7LM0Ow1K5qkR8WElLpt {
 	background: var(--gr-active) !important;
 	color: var(--gr-text) !important;
 }
+/* tray menu: Steam darkens running and updating games on its light hover row */
+.contextMenuItem:hover ._2QcdrheE9WasLLyJYHymUv {
+	color: var(--gr-text) !important;
+}
 .contextMenuItem.disabled,
 .contextMenuItem.disabled:hover,
 ._2jXHP0742MyApMUVUM8IFn.d8GPmAyQdRQwoHiPbc8Js {
@@ -1854,7 +1921,7 @@ body.ContextMenuPopupBody .PP7LM0Ow1K5qkR8WElLpt {
 	letter-spacing: 0 !important;
 	text-transform: none !important;
 }
-.PP7LM0Ow1K5qkR8WElLpt .DialogCheckbox_Container .DialogToggle_Label [class*="Count"] {
+.PP7LM0Ow1K5qkR8WElLpt .DialogCheckbox_Container .DialogToggle_Label ._3A3N3EnrSNMQLL058Qbzsn {
 	color: var(--gr-text-3) !important;
 }
 .PP7LM0Ow1K5qkR8WElLpt .DialogCheckbox_Container .DialogCheckbox {
@@ -2027,7 +2094,7 @@ hr._2jXHP0742MyApMUVUM8IFn._21GPYlKBCLsHQpTsHw_RL_,
 /* --- Desktop toast window ----------------------------------------------------------------- */
 ._1OOQPJx0nCNP9ME9toCmV7 {
 	box-sizing: border-box;
-	border: 1px solid var(--gr-border);
+	box-shadow: inset 0 0 0 1px var(--gr-border); /* no border: the window has no room for it */
 	background: var(--gr-surface-2) !important;
 }
 /* no blue hover glow, no Steam logo watermark */
@@ -2047,10 +2114,18 @@ hr._2jXHP0742MyApMUVUM8IFn._21GPYlKBCLsHQpTsHw_RL_,
 
 /* Dialog windows (settings, properties, confirmations) and in-window modals. */
 
-body.ModalDialogBody,
-.PopupFullWindow,
+html.client_chat_frame body.ModalDialogBody,
 .ModalPosition_Content {
 	background: var(--gr-surface) !important;
+}
+/* The in-game overlay opens its windows with the same classes, and some are
+   see-through on purpose: the recording timeline, which lies over the whole
+   overlay, and windows pinned over the game. Painted solid, the timeline hid
+   all of the overlay's buttons. So the body is only painted in regular dialogs
+   (the overlay's have no client_chat_frame), and the wrapper without
+   !important, so that Steam's own transparent rules win. */
+body .PopupFullWindow {
+	background: var(--gr-surface);
 }
 
 /* Generic modal */
@@ -2258,6 +2333,21 @@ body.ModalDialogBody,
 .PagedSettingsDialog_PageContent {
 	background: var(--gr-surface) !important;
 }
+/* Game Notes pinned over the game: Steam clears the page, only the text stays */
+._3Sf_ShCtdfWp5P04k2cIgp._1JfX5TwbiYNVMRiU6Gthga .DialogContentTransition,
+._3Sf_ShCtdfWp5P04k2cIgp._1JfX5TwbiYNVMRiU6Gthga .DialogContent {
+	background: transparent !important;
+}
+/* Controller editor: inputs that are free, bound, in use */
+._197OhHvdhnx5EXpC7adz0Q:not(.gpfocus) {
+	background: color-mix(in srgb, var(--gr-accent) 24%, var(--gr-surface-3)) !important;
+}
+._1CQthJ_hBbeztacRIUezPF:not(.gpfocus) {
+	background: var(--gr-surface-3) !important;
+}
+._3RT6iJczA8QcRBEFGzm5qv:not(.gpfocus) {
+	background: var(--gr-bg) !important;
+}
 
 /* Rows / fields */
 .eKmEXJCm_lgme24Fp_HWt._2CCdODv0vfzOMrEBUzZwfI {
@@ -2302,9 +2392,10 @@ body.ModalDialogBody,
 	background: var(--gr-surface-3) !important;
 }
 
-/* Sliders */
-:is(._2_vG6TwMW2XtyLlTEaODH9,._1AbErMQt3j46sNGHR3IoCb) {
-	background: var(--gr-surface-3) !important;
+/* Sliders. Only the plain track's color and without !important: colored and
+   see-through tracks (controller editor: LED color, dead zones) stay theirs. */
+body :is(._2_vG6TwMW2XtyLlTEaODH9,._1AbErMQt3j46sNGHR3IoCb,.bhfWNpXbH4Q-) {
+	background-color: var(--gr-surface-3);
 }
 :is(._11PBfip2UlKlY3vWSz8PA4,._2tYbweNgKYhawAUtGhUcMC) {
 	background: var(--gr-text) !important;
@@ -2640,6 +2731,7 @@ div._3_SEiDNs-lzwV7cTF6gcgt {
 	box-shadow: none !important;
 	border-bottom: 1px solid var(--gr-border);
 }
+.Udzrpqr8534T5DvVZveNP,
 ._2u9c-A3-fBObro9MTIQ1os {
 	color: var(--gr-accent) !important;
 	font-weight: 600 !important;
@@ -2663,7 +2755,7 @@ div._3_SEiDNs-lzwV7cTF6gcgt {
 }
 
 /* Vote / discuss / share bar */
-.mKmrOjr9bGjKAolgp9NoD {
+:is(.mKmrOjr9bGjKAolgp9NoD,.hZ-dKtI-DOE-) {
 	background: var(--gr-surface) !important;
 	background-image: none !important;
 	border-top: 1px solid var(--gr-border);

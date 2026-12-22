@@ -46,7 +46,7 @@
 	padding-right: 14px !important;
 	box-shadow: 30px 0 22px -4px var(--gr-bg);
 }
-._1Ky59qmywxOUtNcI1cgmkX:has(._3rgV8pPmQvZC-01x9l-q-N) > ._2UyOBeiSdBayaFdRa39N2O:not(:first-child) {
+._1Ky59qmywxOUtNcI1cgmkX:has(:is(._3rgV8pPmQvZC-01x9l-q-N,._--XFGHAJq5c-)) > ._2UyOBeiSdBayaFdRa39N2O:not(:first-child) {
 	opacity: 1;
 	visibility: visible;
 	pointer-events: auto;
@@ -72,7 +72,7 @@
 	padding: 0 !important;
 }
 ._1Ky59qmywxOUtNcI1cgmkX > ._2UyOBeiSdBayaFdRa39N2O:first-child:hover .GG9wVQz6PLlhGHlJyZh4E,
-._1Ky59qmywxOUtNcI1cgmkX > ._3rgV8pPmQvZC-01x9l-q-N .GG9wVQz6PLlhGHlJyZh4E {
+._1Ky59qmywxOUtNcI1cgmkX > :is(._3rgV8pPmQvZC-01x9l-q-N,._--XFGHAJq5c-) .GG9wVQz6PLlhGHlJyZh4E {
 	color: var(--gr-text);
 }
 
@@ -82,7 +82,7 @@
 	display: none !important;
 }
 /* no dropdowns open any more, so no "open" highlight either */
-._2D64jIEK7wpUR_NlObDW76 ._7AlhCx3XGzBeIrQaCneUD._3rgV8pPmQvZC-01x9l-q-N:not(:hover) {
+._2D64jIEK7wpUR_NlObDW76 ._7AlhCx3XGzBeIrQaCneUD:is(._3rgV8pPmQvZC-01x9l-q-N,._--XFGHAJq5c-):not(:hover) {
 	background: transparent !important;
 }
 

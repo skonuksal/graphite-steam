@@ -24,6 +24,7 @@ div.$(InLibraryView@EventDetailsPageContainer) {
 	box-shadow: none !important;
 	border-bottom: 1px solid var(--gr-border);
 }
+.$(EventType),
 .$(EventDetailsType@EventDetailsPageContainer) {
 	color: var(--gr-accent) !important;
 	font-weight: 600 !important;

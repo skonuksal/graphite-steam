@@ -169,6 +169,35 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 .DialogButton:disabled {
 	opacity: 0.45 !important;
 }
+/* Where Steam says something with the button's background alone, it needs to
+   survive the rules above: the open tab, a switched on option (game servers,
+   overlay timer), the main button of a clip */
+.DialogButton:is(.Active, .Selected, .Toggled, .SearchActive, .NewSearchButton) {
+	background: color-mix(in srgb, var(--gr-accent) 24%, var(--gr-surface-3)) !important;
+	color: var(--gr-text) !important;
+}
+._1QKfKWJJ6ylUeHxgcszmQn.DialogButton {
+	background: var(--gr-accent) !important;
+	color: var(--gr-bg) !important;
+}
+._1QKfKWJJ6ylUeHxgcszmQn.DialogButton:hover {
+	background: var(--gr-accent-strong) !important;
+}
+/* Steam's hovered and focused buttons are light, with dark icons and text */
+.DialogButton:hover > svg {
+	color: inherit !important;
+}
+.BasicUI .DialogButton.gpfocus:not(.Primary, .Destructive) {
+	background: var(--gr-text) !important;
+	color: var(--gr-bg) !important;
+}
+/* Soundtrack controls: plain icons, and Steam hides the disabled ones */
+._3DLyrg7YP5cNP9HKda62qd .DialogButton {
+	background: transparent !important;
+}
+._3DLyrg7YP5cNP9HKda62qd .DialogButton:disabled {
+	opacity: 0 !important;
+}
 
 /* --- Inputs -------------------------------------------------------------- */
 .DialogInput,
@@ -318,10 +347,18 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 
 /* Dialog windows (settings, properties, confirmations) and in-window modals. */
 
-body.ModalDialogBody,
-.PopupFullWindow,
+html.client_chat_frame body.ModalDialogBody,
 .ModalPosition_Content {
 	background: var(--gr-surface) !important;
+}
+/* The in-game overlay opens its windows with the same classes, and some are
+   see-through on purpose: the recording timeline, which lies over the whole
+   overlay, and windows pinned over the game. Painted solid, the timeline hid
+   all of the overlay's buttons. So the body is only painted in regular dialogs
+   (the overlay's have no client_chat_frame), and the wrapper without
+   !important, so that Steam's own transparent rules win. */
+body .PopupFullWindow {
+	background: var(--gr-surface);
 }
 
 /* Generic modal */
@@ -529,6 +566,21 @@ body.ModalDialogBody,
 .PagedSettingsDialog_PageContent {
 	background: var(--gr-surface) !important;
 }
+/* Game Notes pinned over the game: Steam clears the page, only the text stays */
+._3Sf_ShCtdfWp5P04k2cIgp._1JfX5TwbiYNVMRiU6Gthga .DialogContentTransition,
+._3Sf_ShCtdfWp5P04k2cIgp._1JfX5TwbiYNVMRiU6Gthga .DialogContent {
+	background: transparent !important;
+}
+/* Controller editor: inputs that are free, bound, in use */
+._197OhHvdhnx5EXpC7adz0Q:not(.gpfocus) {
+	background: color-mix(in srgb, var(--gr-accent) 24%, var(--gr-surface-3)) !important;
+}
+._1CQthJ_hBbeztacRIUezPF:not(.gpfocus) {
+	background: var(--gr-surface-3) !important;
+}
+._3RT6iJczA8QcRBEFGzm5qv:not(.gpfocus) {
+	background: var(--gr-bg) !important;
+}
 
 /* Rows / fields */
 .eKmEXJCm_lgme24Fp_HWt._2CCdODv0vfzOMrEBUzZwfI {
@@ -573,9 +625,10 @@ body.ModalDialogBody,
 	background: var(--gr-surface-3) !important;
 }
 
-/* Sliders */
-:is(._2_vG6TwMW2XtyLlTEaODH9,._1AbErMQt3j46sNGHR3IoCb) {
-	background: var(--gr-surface-3) !important;
+/* Sliders. Only the plain track's color and without !important: colored and
+   see-through tracks (controller editor: LED color, dead zones) stay theirs. */
+body :is(._2_vG6TwMW2XtyLlTEaODH9,._1AbErMQt3j46sNGHR3IoCb,.bhfWNpXbH4Q-) {
+	background-color: var(--gr-surface-3);
 }
 :is(._11PBfip2UlKlY3vWSz8PA4,._2tYbweNgKYhawAUtGhUcMC) {
 	background: var(--gr-text) !important;
@@ -664,6 +717,10 @@ body.ContextMenuPopupBody .PP7LM0Ow1K5qkR8WElLpt {
 	background: var(--gr-active) !important;
 	color: var(--gr-text) !important;
 }
+/* tray menu: Steam darkens running and updating games on its light hover row */
+.contextMenuItem:hover ._2QcdrheE9WasLLyJYHymUv {
+	color: var(--gr-text) !important;
+}
 .contextMenuItem.disabled,
 .contextMenuItem.disabled:hover,
 ._2jXHP0742MyApMUVUM8IFn.d8GPmAyQdRQwoHiPbc8Js {
@@ -741,7 +798,7 @@ body.ContextMenuPopupBody .PP7LM0Ow1K5qkR8WElLpt {
 	letter-spacing: 0 !important;
 	text-transform: none !important;
 }
-.PP7LM0Ow1K5qkR8WElLpt .DialogCheckbox_Container .DialogToggle_Label [class*="Count"] {
+.PP7LM0Ow1K5qkR8WElLpt .DialogCheckbox_Container .DialogToggle_Label ._3A3N3EnrSNMQLL058Qbzsn {
 	color: var(--gr-text-3) !important;
 }
 .PP7LM0Ow1K5qkR8WElLpt .DialogCheckbox_Container .DialogCheckbox {
@@ -914,7 +971,7 @@ hr._2jXHP0742MyApMUVUM8IFn._21GPYlKBCLsHQpTsHw_RL_,
 /* --- Desktop toast window ----------------------------------------------------------------- */
 ._1OOQPJx0nCNP9ME9toCmV7 {
 	box-sizing: border-box;
-	border: 1px solid var(--gr-border);
+	box-shadow: inset 0 0 0 1px var(--gr-border); /* no border: the window has no room for it */
 	background: var(--gr-surface-2) !important;
 }
 /* no blue hover glow, no Steam logo watermark */

@@ -81,6 +81,10 @@ body.ContextMenuPopupBody .$(contextMenu@ContextMenuMouseOverlay) {
 	background: var(--gr-active) !important;
 	color: var(--gr-text) !important;
 }
+/* tray menu: Steam darkens running and updating games on its light hover row */
+.contextMenuItem:hover .$(JumpListGameName) {
+	color: var(--gr-text) !important;
+}
 .contextMenuItem.disabled,
 .contextMenuItem.disabled:hover,
 .$(MenuItem@MenuWrapper).$(Disabled@MenuWrapper) {
@@ -158,7 +162,7 @@ body.ContextMenuPopupBody .$(contextMenu@ContextMenuMouseOverlay) {
 	letter-spacing: 0 !important;
 	text-transform: none !important;
 }
-.$(contextMenu@ContextMenuMouseOverlay) .DialogCheckbox_Container .DialogToggle_Label [class*="Count"] {
+.$(contextMenu@ContextMenuMouseOverlay) .DialogCheckbox_Container .DialogToggle_Label .$(AppCount@ViewFiltersBar) {
 	color: var(--gr-text-3) !important;
 }
 .$(contextMenu@ContextMenuMouseOverlay) .DialogCheckbox_Container .DialogCheckbox {

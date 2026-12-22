@@ -347,7 +347,7 @@
 
 	const qs = (sel, root = document) => root.querySelector(sel);
 	const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-	const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+	const esc = s => String(s).replace(/[&<>\x22]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 	// Right-click on Graphite's own controls (rail, side navigation, dock, start
 	// page, Graphite page, title bar buttons) would open Chromium's page menu
 	// (Back, Forward, Print ...): they sit outside Steam's UI, which blocks it for

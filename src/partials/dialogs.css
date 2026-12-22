@@ -1,9 +1,17 @@
 /* Dialog windows (settings, properties, confirmations) and in-window modals. */
 
-body.ModalDialogBody,
-.PopupFullWindow,
+html.client_chat_frame body.ModalDialogBody,
 .ModalPosition_Content {
 	background: var(--gr-surface) !important;
+}
+/* The in-game overlay opens its windows with the same classes, and some are
+   see-through on purpose: the recording timeline, which lies over the whole
+   overlay, and windows pinned over the game. Painted solid, the timeline hid
+   all of the overlay's buttons. So the body is only painted in regular dialogs
+   (the overlay's have no client_chat_frame), and the wrapper without
+   !important, so that Steam's own transparent rules win. */
+body .PopupFullWindow {
+	background: var(--gr-surface);
 }
 
 /* Generic modal */
@@ -211,6 +219,21 @@ body.ModalDialogBody,
 .PagedSettingsDialog_PageContent {
 	background: var(--gr-surface) !important;
 }
+/* Game Notes pinned over the game: Steam clears the page, only the text stays */
+.$(NotesPagedSettings).$(PinnedView@NotesPagedSettings) .DialogContentTransition,
+.$(NotesPagedSettings).$(PinnedView@NotesPagedSettings) .DialogContent {
+	background: transparent !important;
+}
+/* Controller editor: inputs that are free, bound, in use */
+.$(InputPickerCell):not(.gpfocus) {
+	background: color-mix(in srgb, var(--gr-accent) 24%, var(--gr-surface-3)) !important;
+}
+.$(BoundInputPickerCell):not(.gpfocus) {
+	background: var(--gr-surface-3) !important;
+}
+.$(InUseSourceCell):not(.gpfocus) {
+	background: var(--gr-bg) !important;
+}
 
 /* Rows / fields */
 .$(Field@WithBottomSeparatorStandard).$(Background@WithBottomSeparatorStandard) {
@@ -255,9 +278,10 @@ body.ModalDialogBody,
 	background: var(--gr-surface-3) !important;
 }
 
-/* Sliders */
-.$(SliderTrack@SliderControlAndNotches) {
-	background: var(--gr-surface-3) !important;
+/* Sliders. Only the plain track's color and without !important: colored and
+   see-through tracks (controller editor: LED color, dead zones) stay theirs. */
+body .$(SliderTrack@SliderControlAndNotches) {
+	background-color: var(--gr-surface-3);
 }
 .$(SliderHandle@SliderControlAndNotches) {
 	background: var(--gr-text) !important;

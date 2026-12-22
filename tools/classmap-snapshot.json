@@ -79,7 +79,8 @@
  ],
  "SliderTrack@SliderControlAndNotches": [
   "_2_vG6TwMW2XtyLlTEaODH9",
-  "_1AbErMQt3j46sNGHR3IoCb"
+  "_1AbErMQt3j46sNGHR3IoCb",
+  "bhfWNpXbH4Q-"
  ],
  "SliderHandle@SliderControlAndNotches": [
   "_11PBfip2UlKlY3vWSz8PA4",
@@ -235,9 +236,6 @@
  "RootMenuButton": [
   "_2UyOBeiSdBayaFdRa39N2O"
  ],
- "MenuOpen": [
-  "_3rgV8pPmQvZC-01x9l-q-N"
- ],
  "SteamButton": [
   "bSKGlAJG2UVWTsntEJY2v"
  ],
@@ -332,7 +330,8 @@
  ],
  "Container@IsResizingLeftList+MainPanel": [
   "_3ub8asusiEC9WIdLh7pGDd",
-  "_3xRRJfD2xy95i9NhJxLTp0"
+  "_3xRRJfD2xy95i9NhJxLTp0",
+  "vkanknXlxnc-"
  ],
  "LeftListSizableContainer@LibraryWindowDivider": [
   "_298_NBin_2wV9a3P1Smj5i",
@@ -380,7 +379,8 @@
   "_3mzKdQXht__YHo6PX1LmB6"
  ],
  "Active@ViewFiltersBar": [
-  "_1QFFkxM5hw-43miIiylbwq"
+  "_1QFFkxM5hw-43miIiylbwq",
+  "RQcpt2-HN6o-"
  ],
  "SearchInput@AdvancedSearchPane": [
   "_12vo5L1hsNGdao6_ssuirS"
@@ -449,10 +449,12 @@
   "_1rDh5rXSFZJOqCa4UpnI4z"
  ],
  "Container@ScrollToTopButton": [
-  "_3VQUewWB8g6Z5qB4C7dGFr"
+  "_3VQUewWB8g6Z5qB4C7dGFr",
+  "CejrUD0B-k8-"
  ],
  "Body@ScrollToTopButton": [
-  "_3lDczhulqraStjCitLYJ1K"
+  "_3lDczhulqraStjCitLYJ1K",
+  "xOfwJtO8ewM-"
  ],
  "ScrollContainer@HeaderLoaded": [
   "_2l416KfEtI4CL0mCUEmOBw"
@@ -888,7 +890,8 @@
   "_1HAb-NaNR6acl6S32uCNZ_"
  ],
  "WorkshopContainer": [
-  "_176QJCynkEUSdR_-9btdAW"
+  "_176QJCynkEUSdR_-9btdAW",
+  "_16XMX-NFf5I-"
  ],
  "CardContainer": [
   "_2DUDvAhXoEOSsd8GTIsKLY"
@@ -1182,7 +1185,8 @@
   "_2-IygC3-t05_RYwPl6Fkgt"
  ],
  "Container@DiscussContainer": [
-  "mKmrOjr9bGjKAolgp9NoD"
+  "mKmrOjr9bGjKAolgp9NoD",
+  "hZ-dKtI-DOE-"
  ],
  "VoteContainer@DiscussContainer": [
   "_3Kelh1-_v6xHfRjF68n7NB"
@@ -1224,7 +1228,8 @@
   "_1Ky59qmywxOUtNcI1cgmkX"
  ],
  "MenuOpen@MenuWrapper": [
-  "_3rgV8pPmQvZC-01x9l-q-N"
+  "_3rgV8pPmQvZC-01x9l-q-N",
+  "_--XFGHAJq5c-"
  ],
  "SteamButton@RootMenuButton": [
   "bSKGlAJG2UVWTsntEJY2v"
@@ -1261,5 +1266,38 @@
  ],
  "Percentage@BottomBarContainer": [
   "_1-TLiuTZBQNz2fvBGj6aq-"
+ ],
+ "EventType": [
+  "Udzrpqr8534T5DvVZveNP"
+ ],
+ "Active@AdvancedSearchPane": [
+  "_2rILnoW6swWh4_9TDWWc31"
+ ],
+ "AppCount@ViewFiltersBar": [
+  "_3A3N3EnrSNMQLL058Qbzsn"
+ ],
+ "NotesPagedSettings": [
+  "_3Sf_ShCtdfWp5P04k2cIgp"
+ ],
+ "PinnedView@NotesPagedSettings": [
+  "_1JfX5TwbiYNVMRiU6Gthga"
+ ],
+ "InputPickerCell": [
+  "_197OhHvdhnx5EXpC7adz0Q"
+ ],
+ "BoundInputPickerCell": [
+  "_1CQthJ_hBbeztacRIUezPF"
+ ],
+ "InUseSourceCell": [
+  "_3RT6iJczA8QcRBEFGzm5qv"
+ ],
+ "JumpListGameName": [
+  "_2QcdrheE9WasLLyJYHymUv"
+ ],
+ "ControlBlock@ControlsAndVolume": [
+  "_3DLyrg7YP5cNP9HKda62qd"
+ ],
+ "ShareSaveButton": [
+  "_1QKfKWJJ6ylUeHxgcszmQn"
  ]
 }

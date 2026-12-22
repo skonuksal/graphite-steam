@@ -235,7 +235,7 @@
 		if (srcs.length < 6 || srcs.length <= box.childElementCount) return;
 		const list = [];
 		while (list.length < 15) list.push(...srcs);
-		box.innerHTML = list.slice(0, 15).map((s) => '<span><img src="' + s.replace(/"/g, '&quot;') + '" alt="" loading="lazy"></span>').join('');
+		box.innerHTML = list.slice(0, 15).map((s) => '<span><img src="' + s.replace(/\x22/g, '&quot;') + '" alt="" loading="lazy"></span>').join('');
 	}
 
 	function nav() {

@@ -15,6 +15,40 @@
 	background: var(--gr-bg) !important;
 }
 
+/* --- Millennium's error box ------------------------------------------------ */
+/* When a part of Millennium itself fails to load, its sidebar leaves an error
+   box next to Steam's whole UI, in the same row: it took half the window. As a
+   card in the corner Steam stays usable, and the text and buttons are there. */
+.$(Wrapper@FocusNavigationRoot):has(> .MillenniumErrorBoundary) {
+	overflow: hidden !important;
+}
+.$(Wrapper@FocusNavigationRoot) > .MillenniumErrorBoundary {
+	position: fixed !important;
+	right: calc(var(--gr-shell-dock, 0px) + 16px); /* beside the friends dock */
+	bottom: 64px; /* above Steam's bottom bar (Classic) */
+	z-index: 9999;
+	box-sizing: border-box;
+	width: 420px;
+	max-height: 260px;
+	margin: 0 !important;
+	padding: 12px 14px;
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	background: var(--gr-surface-2) !important;
+	box-shadow: var(--gr-shadow);
+	font-size: 12px !important;
+}
+.$(Wrapper@FocusNavigationRoot) > .MillenniumErrorBoundary h1 {
+	font-size: 14px !important;
+}
+/* Store and community pages are drawn over this window, only a strip of the
+   card would stick out, and on the Graphite page it would lie on the reload
+   button: there it waits for the library. */
+.gr-shell-web .$(Wrapper@FocusNavigationRoot) > .MillenniumErrorBoundary,
+.gr-gs-open .$(Wrapper@FocusNavigationRoot) > .MillenniumErrorBoundary {
+	display: none !important;
+}
+
 /* --- Root menus (Steam / View / Friends / Games / Help) ------------------- */
 .$(RootMenuButton) {
 	color: var(--gr-text-3) !important;
@@ -22,7 +56,7 @@
 	transition: color var(--gr-fast) var(--gr-ease);
 }
 .$(RootMenuButton):hover,
-.$(RootMenuButton).$(MenuOpen) {
+.$(RootMenuButton).$(MenuOpen@MenuWrapper) {
 	color: var(--gr-text) !important;
 }
 .$(SteamButton) .$(Logo@SteamButton) {

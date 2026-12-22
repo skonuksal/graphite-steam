@@ -95,6 +95,35 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 .DialogButton:disabled {
 	opacity: 0.45 !important;
 }
+/* Where Steam says something with the button's background alone, it needs to
+   survive the rules above: the open tab, a switched on option (game servers,
+   overlay timer), the main button of a clip */
+.DialogButton:is(.Active, .Selected, .Toggled, .SearchActive, .NewSearchButton) {
+	background: color-mix(in srgb, var(--gr-accent) 24%, var(--gr-surface-3)) !important;
+	color: var(--gr-text) !important;
+}
+._1QKfKWJJ6ylUeHxgcszmQn.DialogButton {
+	background: var(--gr-accent) !important;
+	color: var(--gr-bg) !important;
+}
+._1QKfKWJJ6ylUeHxgcszmQn.DialogButton:hover {
+	background: var(--gr-accent-strong) !important;
+}
+/* Steam's hovered and focused buttons are light, with dark icons and text */
+.DialogButton:hover > svg {
+	color: inherit !important;
+}
+.BasicUI .DialogButton.gpfocus:not(.Primary, .Destructive) {
+	background: var(--gr-text) !important;
+	color: var(--gr-bg) !important;
+}
+/* Soundtrack controls: plain icons, and Steam hides the disabled ones */
+._3DLyrg7YP5cNP9HKda62qd .DialogButton {
+	background: transparent !important;
+}
+._3DLyrg7YP5cNP9HKda62qd .DialogButton:disabled {
+	opacity: 0 !important;
+}
 
 /* --- Inputs -------------------------------------------------------------- */
 .DialogInput,
@@ -294,7 +323,7 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 /* --- Desktop toast window ----------------------------------------------------------------- */
 ._1OOQPJx0nCNP9ME9toCmV7 {
 	box-sizing: border-box;
-	border: 1px solid var(--gr-border);
+	box-shadow: inset 0 0 0 1px var(--gr-border); /* no border: the window has no room for it */
 	background: var(--gr-surface-2) !important;
 }
 /* no blue hover glow, no Steam logo watermark */
