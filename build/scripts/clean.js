@@ -391,6 +391,21 @@
 	}
 	const svg = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 
+	/* --- Steam's library search: the filter button ----------------------------------------
+	 * Steam cannot combine its text search with its filters: while there is text
+	 * in the field, a click on the filter button does nothing. Here it switches
+	 * over: the text goes first, then Steam's own handler opens the filters.
+	 * (Included into shell.js and theme-page.js: uses W and cleanup from there.)
+	 */
+	const onFilterButton = e => {
+		try {
+			if (e.target.closest('._1TxHdzOt3OD9ikR3xIseKe') && W.uiStore.BIsTextSearchActive()) W.uiStore.ExitSearch();
+		} catch (err) { /* another client: leave it to Steam */ }
+	};
+	document.addEventListener('click', onFilterButton, true);
+	cleanup.push(() => document.removeEventListener('click', onFilterButton, true));
+
+
 	/* --- Graphite settings page ---------------------------------------------------------
 	 * A page of its own for the theme: accent presets, every color, font, corners and
 	 * the layout options. It reads and writes the same values as Millennium's theme

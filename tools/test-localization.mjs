@@ -107,8 +107,9 @@ test('every text a script reads exists', () => {
   };
   // the community navigation reads its labels by the link's key
   for (const [, key] of nav.matchAll(/^\t+\['(\w+)', `/gm)) assert.ok(key in catalogs.english.navigation, `navigation.${key}`);
-  // read by name as well: the store's category chips
+  // read by name as well: the store's category chips and the library's filters
   for (const [, key] of shell.slice(store, main).matchAll(/\['(\w+)', '\/(?:category|genre|specials)/g)) assert.ok(key in catalogs.english.store, `store.${key}`);
+  for (const key of ['installed', 'uncategorized', 'tools']) assert.ok(key in catalogs.english.library, `library.${key}`);
   for (const [section, [re, code]] of Object.entries(reads)) {
     const keys = new Set([...code.matchAll(re)].map(m => m[1]));
     assert.ok(keys.size > 3, section);

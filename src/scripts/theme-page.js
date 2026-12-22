@@ -50,6 +50,8 @@
 	}
 	const svg = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 
+/* @include library-search.js */
+
 /* @include shell-theme.js */
 
 	// The page covers the content: below the title bar and tabs, above

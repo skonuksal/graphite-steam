@@ -278,7 +278,9 @@
       "Positiv",
       "Sehr positiv",
       "Äußerst positiv"
-    ]
+    ],
+    "tools": "Werkzeuge",
+    "uncategorized": "Ohne Kategorie"
   },
   "store": {
     "cart": "In den Warenkorb",

@@ -796,12 +796,20 @@
 	let results = [];
 	let active = 0;
 	const hours = m => (!m ? '' : m < 90 ? m + ' ' + T.min : decimal(m / 60) + ' ' + T.h);
-	// what Steam's own library lists: games, software (Wallpaper Engine ...),
-	// tools, demos, playtests and non-Steam shortcuts
-	const LIBRARY_TYPES = new Set([1, 2, 4, 8, 65536, 1073741824]);
-	const games = () => {
-		try { return W.appStore.allApps.filter(a => a.visible_in_game_list !== false && LIBRARY_TYPES.has(a.app_type)); } catch (e) { return []; }
+	// "Games and Software", what Steam's own library lists by default: games,
+	// software (Wallpaper Engine ...), demos, playtests and non-Steam shortcuts.
+	// Tools (dedicated servers, SDKs, Proton) are off there too: they are only
+	// in the library views' "Tools", in collections and in the search.
+	// Games hidden in Steam stay hidden, except under View > Hidden Games.
+	const LIBRARY_TYPES = new Set([1, 2, 8, 65536, 1073741824]);
+	const isTool = a => a.app_type === 4;
+	const isHidden = id => { try { return !!W.collectionStore.BIsHidden(id); } catch (e) { return false; } };
+	const appsOf = test => {
+		try { return W.appStore.allApps.filter(a => a.visible_in_game_list !== false && test(a)); } catch (e) { return []; }
 	};
+	const games = () => appsOf(a => LIBRARY_TYPES.has(a.app_type) && !isHidden(a.appid));
+	const toolApps = () => appsOf(a => isTool(a) && !isHidden(a.appid));
+	const hiddenApps = () => appsOf(a => (LIBRARY_TYPES.has(a.app_type) || isTool(a)) && isHidden(a.appid));
 	// Steam's own modules. Since the Vite client (December 2026) they are found
 	// through Millennium's module registry (MILLENNIUM_API); older clients
 	// still have webpack's, searched by code since ids and names change.
@@ -935,10 +943,11 @@
 		const raw = input.value.trim();
 		const q = raw.toLowerCase();
 		if (!q) { pop.hidden = true; overlay('search', false); return; }
-		const lib = games().filter(a => (a.display_name || '').toLowerCase().includes(q))
-			.sort((a, b) => (b.rt_last_time_played || 0) - (a.rt_last_time_played || 0)).slice(0, 4);
-		const mine = new Set(games().map(a => a.appid));
-		const store = storeFor === q ? storeItems.filter(s => !mine.has(s.appid)).slice(0, 5) : [];
+		const own = [...games(), ...toolApps()];
+		const lib = own.filter(a => (a.display_name || '').toLowerCase().includes(q))
+			.sort((a, b) => (b.rt_last_time_played || 0) - (a.rt_last_time_played || 0) || isTool(a) - isTool(b)).slice(0, 4);
+		const mine = new Set(own.map(a => a.appid));
+		const store = storeFor === q ? storeItems.filter(s => !mine.has(s.appid) && !isHidden(s.appid)).slice(0, 5) : [];
 		results = [...lib.map(a => ({ lib: a })), ...store.map(s => ({ store: s }))];
 		active = Math.min(active, Math.max(0, results.length - 1));
 		const icon = a => { try { return W.appStore.GetIconURLForApp(a) || ''; } catch (e) { return ''; } };
@@ -1552,6 +1561,8 @@
 /* @include shell-home.js */
 
 /* @include shell-libview.js */
+
+/* @include library-search.js */
 
 	/* --- Library list header: title + number of games (Home lives in the rail) ------------ */
 	const libHead = el('div', 'gr-libhead');

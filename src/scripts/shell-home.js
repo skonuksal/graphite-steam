@@ -75,11 +75,10 @@
 			return { id: ov.update_appid, name: appName(ov.update_appid), rate: ov.update_network_bytes_per_second || 0 };
 		} catch (e) { return null; }
 	};
-	const dlDone = () => { try { return [...W.downloadsStore.m_rgRecentlyCompleted].slice(0, 4).map(d => ({ id: d.appid, t: d.completed_time || 0 })); } catch (e) { return []; } };
+	const dlDone = () => { try { return [...W.downloadsStore.m_rgRecentlyCompleted].filter(d => !isHidden(d.appid)).slice(0, 4).map(d => ({ id: d.appid, t: d.completed_time || 0 })); } catch (e) { return []; } };
 	const collections = () => {
 		try {
-			return [...W.collectionStore.userCollections].filter(c => c.m_strId !== 'uncategorized' && !/^type-/.test(c.m_strId)).slice(0, 4)
-				.map(c => ({ id: c.m_strId, name: c.displayName || c.m_strName, n: (c.allApps || c.m_rgApps || []).length }));
+			return userColls().slice(0, 4).map(c => ({ id: c.m_strId, name: collName(c), n: gamesIn('c:' + c.m_strId).length }));
 		} catch (e) { return []; }
 	};
 	const playStats = () => {

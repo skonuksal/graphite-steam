@@ -278,7 +278,9 @@
       "Positive",
       "Very Positive",
       "Overwhelmingly Positive"
-    ]
+    ],
+    "tools": "Tools",
+    "uncategorized": "Uncategorized"
   },
   "store": {
     "cart": "Add to cart",

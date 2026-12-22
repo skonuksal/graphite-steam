@@ -87,9 +87,15 @@
 .$(SearchInput@AdvancedSearchPane) .DialogInput:focus {
 	border-color: color-mix(in srgb, var(--gr-accent) 50%, transparent) !important;
 }
+/* the filters: also usable while there is text in the field (library-search.js),
+   where Steam greys the button out */
 .$(AdvancedSearchButton) {
 	opacity: 0.6;
 	border-radius: var(--gr-radius-sm);
+	cursor: pointer !important;
+}
+.$(AdvancedSearchButton):not(.$(Active@AdvancedSearchPane)) svg path {
+	fill: var(--gr-text-2) !important;
 }
 .$(AdvancedSearchButton):hover {
 	opacity: 1;

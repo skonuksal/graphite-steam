@@ -770,9 +770,15 @@ body *:not(pre, code, kbd, samp, svg, svg *) {
 ._12vo5L1hsNGdao6_ssuirS .DialogInput:focus {
 	border-color: color-mix(in srgb, var(--gr-accent) 50%, transparent) !important;
 }
+/* the filters: also usable while there is text in the field (library-search.js),
+   where Steam greys the button out */
 ._1TxHdzOt3OD9ikR3xIseKe {
 	opacity: 0.6;
 	border-radius: var(--gr-radius-sm);
+	cursor: pointer !important;
+}
+._1TxHdzOt3OD9ikR3xIseKe:not(._2rILnoW6swWh4_9TDWWc31) svg path {
+	fill: var(--gr-text-2) !important;
 }
 ._1TxHdzOt3OD9ikR3xIseKe:hover {
 	opacity: 1;

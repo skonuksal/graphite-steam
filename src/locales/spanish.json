@@ -281,7 +281,9 @@
       "Positivas",
       "Muy positivas",
       "Extremadamente positivas"
-    ]
+    ],
+    "tools": "Herramientas",
+    "uncategorized": "Sin categoría"
   },
   "store": {
     "cart": "Añadir al carrito",

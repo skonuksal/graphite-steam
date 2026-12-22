@@ -8,9 +8,10 @@
 	 * - Rows: one row per collection, like a streaming app; a search or a filter
 	 *   turns it into one grid of results.
 	 * - Steam: Steam's own library view.
-	 * All three share search, filters (all, installed, every collection) and the
-	 * sort order, remembered across restarts. Clicking a game opens Steam's real
-	 * game page, which then takes the full width (Steam's game list is hidden).
+	 * All three share search, filters (all, installed, every collection, games in
+	 * no collection, tools) and the sort order, remembered across restarts.
+	 * Clicking a game opens Steam's real game page, which then takes the full
+	 * width (Steam's game list is hidden).
 	 * Collection links (/library/collection/<id>) open the view filtered.
 	 * (Included into shell.js after shell-home.js: uses its helpers.)
 	 */
@@ -23,7 +24,15 @@
 	let libQuery = '';
 	let libRouteFilter = null; // a collection opened through /library/collection/<id>
 	let libSel = 0;
-	const isLibRoute = r => r === '/library/collections' || r.startsWith('/library/collection/');
+	// The filter for a collection opened by link or from Steam's View menu;
+	// what has none here (Steam's soundtracks ...) stays Steam's own page
+	const routeFilter = r => {
+		const m = r.match(/^\/library\/collection\/([^/]+)/);
+		const id = m ? decodeURIComponent(m[1]) : '';
+		if (id === 'uncategorized') return id;
+		return id === 'hidden' || (id && userColls().some(c => c.m_strId === id)) ? 'c:' + id : null;
+	};
+	const isLibRoute = r => r === '/library/collections' || !!routeFilter(r);
 	const libNew = () => !!libStyle && libStyle !== 'Steam';
 
 	// data
@@ -47,19 +56,25 @@
 				: s === 'size' ? (a, b) => sizeOf(b) - sizeOf(a) || byName(a, b)
 					: (a, b) => (b.rt_last_time_played || 0) - (a.rt_last_time_played || 0) || byName(a, b));
 	const libFilter = () => libRouteFilter || libState.filter;
-	const filterGames = (list, f) => {
-		if (f === 'installed') return list.filter(a => a.installed);
-		if (f.startsWith('c:')) { const c = userColls().find(x => x.m_strId === f.slice(2)); return c ? list.filter(a => collHas(c, a.appid)) : list; }
-		return list;
+	// the games a filter shows; tools only on their own or in a collection
+	const gamesIn = f => {
+		if (f === 'installed') return games().filter(a => a.installed);
+		if (f === 'tools') return toolApps();
+		if (f === 'c:hidden') return hiddenApps(); // View > Hidden Games
+		if (f === 'uncategorized') { const colls = userColls(); return games().filter(a => !colls.some(c => collHas(c, a.appid))); }
+		if (f.startsWith('c:')) { const c = userColls().find(x => x.m_strId === f.slice(2)); return c ? [...games(), ...toolApps()].filter(a => collHas(c, a.appid)) : games(); }
+		return games();
 	};
 	const libList = () => {
-		let list = filterGames(games(), libFilter());
 		const q = libQuery.trim().toLowerCase();
+		// a search in "All" finds tools too, as in Steam
+		let list = q && libFilter() === 'all' ? [...games(), ...toolApps()] : gamesIn(libFilter());
 		if (q) list = list.filter(a => String(a.display_name || '').toLowerCase().includes(q));
 		return sortGames(list, libState.sort);
 	};
 	const filterLabel = f => {
-		if (f === 'installed') return LS.installed;
+		if (f === 'installed' || f === 'uncategorized' || f === 'tools') return LS[f];
+		if (f === 'c:hidden') { try { return collName(W.collectionStore.GetCollection('hidden')); } catch (e) { return ''; } }
 		if (f.startsWith('c:')) { const c = userColls().find(x => x.m_strId === f.slice(2)); return c ? collName(c) : ''; }
 		return LS.all;
 	};
@@ -120,10 +135,12 @@
 		<div class="gr-lib-sortrow"><span class="gr-lib-count"></span><div class="gr-lib-sortwrap"><button type="button" class="gr-lib-sort" data-act="sortmenu" aria-haspopup="menu"></button><div class="gr-lib-menu" role="menu" hidden></div></div></div>
 	</div>`;
 	const chipsHtml = () => {
-		const g = games();
 		const f = libFilter();
-		const chips = [['all', LS.all, g.length], ['installed', LS.installed, g.filter(a => a.installed).length]]
-			.concat(userColls().map(c => ['c:' + c.m_strId, collName(c), filterGames(g, 'c:' + c.m_strId).length]).filter(c => c[2]));
+		const total = games().length;
+		// all and installed always, the rest only with something in it (or while
+		// it is open), "uncategorized" only next to games that are in a collection
+		const chips = ['all', 'installed', ...userColls().map(c => 'c:' + c.m_strId), 'uncategorized', 'tools', ...(f === 'c:hidden' ? [f] : [])].map(k => [k, filterLabel(k), gamesIn(k).length])
+			.filter(([k, , n]) => k === 'all' || k === 'installed' || k === f || (n && !(k === 'uncategorized' && n === total)));
 		return chips.map(([k, label, n]) => `<button type="button" class="gr-lib-chip${k === f ? ' gr-on' : ''}" data-act="filter" data-f="${esc(k)}">${esc(label)}<small>${n}</small></button>`).join('');
 	};
 	const rowHtml = a => `<button type="button" class="gr-lib-row${a.appid === libSel ? ' gr-on' : ''}${a.installed ? '' : ' gr-off'}" data-act="select" data-id="${a.appid}" role="option" aria-selected="${a.appid === libSel}">`
@@ -195,7 +212,7 @@
 		if (recent.length) rows.push([null, LS.recent, recent]);
 		rows.push(['installed', LS.installed, sortGames(g.filter(a => a.installed), libState.sort)]);
 		for (const c of userColls()) {
-			const l = sortGames(filterGames(g, 'c:' + c.m_strId), libState.sort);
+			const l = sortGames(gamesIn('c:' + c.m_strId), libState.sort);
 			if (l.length) rows.push(['c:' + c.m_strId, collName(c), l]);
 		}
 		rows.push(['all', LS.allGames, sortGames(g, libState.sort)]);
@@ -229,15 +246,17 @@
 	const paintLib = () => {
 		const list = libList();
 		if (!list.some(a => a.appid === libSel)) libSel = list.length ? list[0].appid : 0;
-		const chipKey = libFilter() + '|' + games().length + '|' + userColls().map(c => c.m_strId + ':' + collName(c)).join(',');
+		const chipKey = [libFilter(), games().length, gamesIn('installed').length, toolApps().length, userColls().map(c => [c.m_strId, collName(c), c.m_setApps ? c.m_setApps.size : ''].join(':')).join(',')].join('|');
 		if (chipKey !== keys.chips) { keys.chips = chipKey; qs('.gr-lib-chips', lib).innerHTML = chipsHtml(); }
-		qs('.gr-lib-count', lib).textContent = countText(LS.games, list.length, locale);
+		qs('.gr-lib-count', lib).textContent = libFilter() === 'tools' ? list.length.toLocaleString(locale) : countText(LS.games, list.length, locale);
 		const sb = qs('.gr-lib-sort', lib);
 		const sl = (SORTS.find(s => s[0] === libState.sort) || SORTS[0])[1];
 		if (sb.dataset.s !== libState.sort) { sb.dataset.s = libState.sort; sb.innerHTML = `${esc(sl)}${svg(I.chevron, 2.2)}`; }
 		const sig = list.map(a => [a.appid, a.installed ? 1 : 0, a.rt_last_time_played || 0, a.minutes_playtime_forever || 0].join(':')).join(',');
 		const rowsMode = libStyle === 'Rows' && libFilter() === 'all' && !libQuery.trim();
-		const listKey = libStyle + '|' + rowsMode + '|' + libState.sort + '|' + sig;
+		// the rows also show collections and the tools in them
+		const rowsKey = rowsMode ? chipKey + '|' + toolApps().map(a => a.appid + ':' + (a.installed ? 1 : 0)).join(',') : '';
+		const listKey = [libStyle, rowsMode, libState.sort, sig, rowsKey].join('|');
 		if (libStyle === 'Split') {
 			const box = qs('.gr-lib-list', lib);
 			if (listKey !== keys.list) {
@@ -262,6 +281,7 @@
 		}
 	};
 	const setFilter = f => {
+		if (f === 'c:hidden') return; // only while it is open, never remembered
 		libState.filter = f;
 		saveLib();
 		if (libRouteFilter) { libRouteFilter = null; if (route().startsWith('/library/collection/')) go('/library/collections'); }
@@ -333,8 +353,7 @@
 	// shown on Steam's collections pages; Steam's game list is hidden in these views
 	function renderLib(r) {
 		document.documentElement.classList.toggle('gr-lib-new', libNew());
-		const m = r.match(/^\/library\/collection\/([^/]+)/);
-		libRouteFilter = m ? 'c:' + decodeURIComponent(m[1]) : null;
+		libRouteFilter = routeFilter(r);
 		const on = libNew() && isLibRoute(r) && !themePage.isOpen();
 		if (!on) { lib.hidden = true; closeMenu(); watchDetails(0); return; }
 		if (!lib.isConnected) document.body.append(lib);

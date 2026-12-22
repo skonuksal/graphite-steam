@@ -281,7 +281,9 @@
       "Positives",
       "Très positives",
       "Extrêmement positives"
-    ]
+    ],
+    "tools": "Outils",
+    "uncategorized": "Sans catégorie"
   },
   "store": {
     "cart": "Ajouter au panier",
