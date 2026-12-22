@@ -16,35 +16,7 @@
 	 */
 	const LIB_STYLES = ['Split', 'Grid', 'Rows', 'Steam'];
 	let libStyle = null; // until Millennium says which one is set
-	const LS = translate(steamLang === 'german' ? {
-		search: 'Bibliothek durchsuchen', all: 'Alle', installed: 'Installiert', notInstalled: 'Nicht installiert', never: 'Noch nie gespielt',
-		games: n => n + (n === 1 ? ' Spiel' : ' Spiele'), sort: 'Sortieren', sRecent: 'Zuletzt gespielt', sName: 'Name', sPlaytime: 'Spielzeit', sSize: 'Größe',
-		install: 'Installieren', store: 'Shop-Seite', playtime: 'Spielzeit', twoWeeks: 'Letzte zwei Wochen', status: 'Auf diesem PC',
-		friendsNow: 'Freunde spielen gerade', nobody: 'Gerade spielt es niemand.', collections: 'Sammlungen', noColl: 'In keiner Sammlung.',
-		recent: 'Kürzlich gespielt', allGames: 'Alle Spiele', seeAll: 'Alle anzeigen', nothing: 'Nichts gefunden.', prev: 'Zurück', next: 'Weiter',
-		achievements: 'Erfolge', noAch: 'Keine Erfolge.', latest: 'Zuletzt freigeschaltet', nextUp: 'Als Nächstes', ofPlayers: p => p + ' % der Spieler haben ihn', allDone: 'Alle freigeschaltet.',
-		lastPlayedOn: 'Zuletzt gespielt', since: 'In der Bibliothek seit', dlc: 'DLC', updated: 'Aktualisiert', cloud: 'Steam Cloud', cloudOn: 'An', cloudOff: 'Aus', cloudNone: 'Nicht unterstützt',
-		about: 'Über das Spiel', developer: 'Entwickler', publisher: 'Publisher', series: 'Reihe', reviews: 'Bewertungen', deck: 'Steam Deck', metacritic: 'Metacritic',
-		deckCat: ['Unbekannt', 'Nicht unterstützt', 'Spielbar', 'Verifiziert'],
-		reviewCat: ['', 'Äußerst negativ', 'Sehr negativ', 'Negativ', 'Größtenteils negativ', 'Ausgeglichen', 'Größtenteils positiv', 'Positiv', 'Sehr positiv', 'Äußerst positiv'],
-	} : {
-		search: 'Search your library', all: 'All', installed: 'Installed', notInstalled: 'Not installed', never: 'Never played',
-		games: n => n + (n === 1 ? ' game' : ' games'), sort: 'Sort', sRecent: 'Recently played', sName: 'Name', sPlaytime: 'Playtime', sSize: 'Size on disk',
-		install: 'Install', store: 'Store page', playtime: 'Playtime', twoWeeks: 'Last two weeks', status: 'On this PC',
-		friendsNow: 'Friends playing now', nobody: 'Nobody is playing it right now.', collections: 'Collections', noColl: 'Not in any collection.',
-		recent: 'Recently played', allGames: 'All games', seeAll: 'See all', nothing: 'Nothing found.', prev: 'Back', next: 'More',
-		achievements: 'Achievements', noAch: 'No achievements.', latest: 'Latest unlocked', nextUp: 'Next up', ofPlayers: p => p + ' % of players have it', allDone: 'All unlocked.',
-		lastPlayedOn: 'Last played', since: 'In your library since', dlc: 'DLC', updated: 'Updated', cloud: 'Steam Cloud', cloudOn: 'On', cloudOff: 'Off', cloudNone: 'Not supported',
-		about: 'About', developer: 'Developer', publisher: 'Publisher', series: 'Series', reviews: 'Reviews', deck: 'Steam Deck', metacritic: 'Metacritic',
-		deckCat: ['Unknown', 'Unsupported', 'Playable', 'Verified'],
-		reviewCat: ['', 'Overwhelmingly Negative', 'Very Negative', 'Negative', 'Mostly Negative', 'Mixed', 'Mostly Positive', 'Positive', 'Very Positive', 'Overwhelmingly Positive'],
-	}, translations[language]?.library);
-	const libraryFormats = translations[language]?.libraryFormats;
-	if (libraryFormats) {
-		const originalGames = LS.games, originalOfPlayers = LS.ofPlayers;
-		LS.games = n => (n === 1 ? libraryFormats.game : libraryFormats.games)?.replace('{count}', n) ?? originalGames(n);
-		LS.ofPlayers = p => libraryFormats.ofPlayers?.replace('{count}', p) ?? originalOfPlayers(p);
-	}
+	const LS = texts(catalogs, language, 'library');
 	const SORTS = [['recent', LS.sRecent], ['name', LS.sName], ['playtime', LS.sPlaytime], ['size', LS.sSize]];
 	const libState = Object.assign({ filter: 'all', sort: 'recent' }, pref('lib', {}));
 	const saveLib = () => savePref('lib', { filter: libState.filter, sort: libState.sort });
@@ -94,10 +66,9 @@
 	const bytes = n => {
 		n = Number(n) || 0;
 		if (!n) return '';
-		const u = ['B', 'KB', 'MB', 'GB', 'TB'];
 		let i = 0;
 		while (n >= 1024 && i < 4) { n /= 1024; i++; }
-		return n.toFixed(n >= 100 || i < 2 ? 0 : 1).replace('.', language === 'german' || language === 'spanish' ? ',' : '.') + ' ' + u[i];
+		return decimal(n, n >= 100 || i < 2 ? 0 : 1) + ' ' + T.units[i];
 	};
 	const friendsIn = id => {
 		try {
@@ -182,10 +153,10 @@
 			const done = [...(ach.vecHighlight || [])].filter(x => x.bAchieved).sort((x, y) => (y.rtUnlocked || 0) - (x.rtUnlocked || 0)).slice(0, 6);
 			const next = [...(ach.vecUnachieved || [])].sort((x, y) => (y.flAchieved || 0) - (x.flAchieved || 0))[0];
 			achCard = `<h2>${esc(LS.achievements)}<span>${ach.nAchieved} / ${ach.nTotal}</span></h2>`
-				+ `<div class="gr-lib-progress"><span class="gr-hm-bar"><i style="width:${pct}%"></i></span><b>${pct} %</b></div>`
+				+ `<div class="gr-lib-progress"><span class="gr-hm-bar"><i style="width:${pct}%"></i></span><b>${esc(percent(pct))}</b></div>`
 				+ (done.length ? `<small class="gr-hm-sub">${esc(LS.latest)}</small><div class="gr-lib-achs">${done.map(x => `<img src="${esc(x.strImage)}" alt="" title="${esc(x.strName + (x.strDescription ? ' – ' + x.strDescription : ''))}">`).join('')}</div>` : '')
 				+ (next ? `<small class="gr-hm-sub">${esc(LS.nextUp)}</small><div class="gr-lib-next"><img src="${esc(next.strImage)}" alt=""><span><b>${esc(next.strName)}</b>${next.strDescription ? `<small>${esc(next.strDescription)}</small>` : ''}`
-					+ `<small>${esc(LS.ofPlayers((Math.round(next.flAchieved * 10) / 10).toLocaleString(locale)))}</small></span></div>` : ach.nAchieved >= ach.nTotal ? `<p class="gr-hm-muted">${esc(LS.allDone)}</p>` : '');
+					+ `<small>${esc(LS.ofPlayers.replace('{percent}', percent(next.flAchieved, 1)))}</small></span></div>` : ach.nAchieved >= ach.nTotal ? `<p class="gr-hm-muted">${esc(LS.allDone)}</p>` : '');
 		} else achCard = `<h2>${esc(LS.achievements)}</h2><p class="gr-hm-muted">${esc(detailState.get(a.appid) === 'loading' ? '…' : LS.noAch)}</p>`;
 		// on this PC
 		const app = d.app;
@@ -194,7 +165,7 @@
 		// about
 		const as = d.assoc || {};
 		const names = l => (l || []).map(x => esc(x.strName)).join(', ');
-		const review = a.review_score_with_bombs ? `${esc(LS.reviewCat[a.review_score_with_bombs] || '')}${a.review_percentage_with_bombs ? ' · ' + a.review_percentage_with_bombs + ' %' : ''}` : '';
+		const review = a.review_score_with_bombs ? `${esc(LS.reviewCat[a.review_score_with_bombs] || '')}${a.review_percentage_with_bombs ? ' · ' + esc(percent(a.review_percentage_with_bombs)) : ''}` : '';
 		const deck = a.app_type === 1073741824 ? '' : esc(LS.deckCat[a.steam_deck_compat_category || 0] || '');
 		const facts = fact(LS.developer, names(as.rgDevelopers)) + fact(LS.publisher, names(as.rgPublishers)) + fact(LS.series, names(as.rgFranchises))
 			+ fact(LS.reviews, review) + fact(LS.deck, deck) + fact(LS.metacritic, a.metacritic_score ? String(a.metacritic_score) : '');
@@ -208,7 +179,7 @@
 			+ `<section class="gr-hm-card gr-lib-ach">${achCard}</section>`
 			+ `<section class="gr-hm-card"><h2>${esc(LS.playtime)}</h2><strong class="gr-lib-big">${esc(hours(a.minutes_playtime_forever) || '0 ' + T.h)}</strong>`
 			+ `<dl class="gr-lib-facts">${fact(LS.twoWeeks, esc(hours(a.minutes_playtime_last_two_weeks) || '0 ' + T.h))}${fact(LS.lastPlayedOn, esc(a.rt_last_time_played ? dateOf(a.rt_last_time_played) : LS.never))}${fact(LS.since, esc(dateOf((app && app.rtPurchased) || a.rt_purchased_time)))}</dl></section>`
-			+ `<section class="gr-hm-card"><h2>${esc(LS.status)}</h2><strong class="gr-lib-big">${esc(size || (a.installed ? LS.installed : LS.notInstalled))}</strong>`
+			+ `<section class="gr-hm-card"><h2>${esc(LS.status)}</h2><strong class="gr-lib-big">${esc(size || (a.installed ? LS.isInstalled : LS.notInstalled))}</strong>`
 			+ `<dl class="gr-lib-facts">${fact(LS.dlc, app && app.lDlcUsageBytes ? esc(bytes(app.lDlcUsageBytes)) : '')}${fact(LS.updated, a.installed && app && app.rtLastUpdated ? esc(dateOf(app.rtLastUpdated)) : '')}${fact(LS.cloud, esc(cloud))}</dl></section>`
 			+ (facts ? `<section class="gr-hm-card gr-lib-about"><h2>${esc(LS.about)}</h2><dl class="gr-lib-facts gr-lib-facts2">${facts}</dl></section>` : '')
 			+ `<section class="gr-hm-card"><h2>${esc(LS.friendsNow)}${fr.length ? `<span>${fr.length}</span>` : ''}</h2>`
@@ -260,7 +231,7 @@
 		if (!list.some(a => a.appid === libSel)) libSel = list.length ? list[0].appid : 0;
 		const chipKey = libFilter() + '|' + games().length + '|' + userColls().map(c => c.m_strId + ':' + collName(c)).join(',');
 		if (chipKey !== keys.chips) { keys.chips = chipKey; qs('.gr-lib-chips', lib).innerHTML = chipsHtml(); }
-		qs('.gr-lib-count', lib).textContent = LS.games(list.length);
+		qs('.gr-lib-count', lib).textContent = countText(LS.games, list.length, locale);
 		const sb = qs('.gr-lib-sort', lib);
 		const sl = (SORTS.find(s => s[0] === libState.sort) || SORTS[0])[1];
 		if (sb.dataset.s !== libState.sort) { sb.dataset.s = libState.sort; sb.innerHTML = `${esc(sl)}${svg(I.chevron, 2.2)}`; }

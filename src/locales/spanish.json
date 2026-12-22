@@ -7,7 +7,7 @@
     "downloads": "Descargas",
     "settings": "Configuración",
     "search": "Busca en tu biblioteca y en la tienda",
-    "searchStore": "Buscar en la tienda:",
+    "searchStore": "Buscar en la tienda: «{q}»",
     "library_head": "Biblioteca",
     "none": "No hay juegos en tu biblioteca",
     "collections": "Colecciones",
@@ -53,6 +53,7 @@
     "setStatus": "Cambiar estado",
     "searchFriends": "Buscar amigos",
     "groupChats": "Chats grupales",
+    "favorites": "Favoritos",
     "addFriend": "Añadir amigo",
     "collapse": "Contraer",
     "expand": "Mostrar amigos",
@@ -83,9 +84,17 @@
     "total": "en total",
     "play": "Jugar",
     "gamePage": "Página del juego",
-    "favorites": "Favoritos"
+    "units": [
+      "B",
+      "KB",
+      "MB",
+      "GB",
+      "TB"
+    ],
+    "perSecond": "/s"
   },
   "settings": {
+    "title": "Graphite",
     "lead": "Personaliza Graphite a tu gusto. Los colores se aplican al instante; lo demás, al recargar la interfaz.",
     "accent": "Color de acento",
     "accentHint": "Selección, enlaces, progreso y botones principales.",
@@ -133,18 +142,22 @@
     "close": "Cerrar",
     "loading": "Cargando…",
     "values": {
+      "Inter": "Inter",
       "System": "Sistema",
+      "Steam": "Steam",
       "Rounded": "Redondeadas",
       "Sharp": "Rectas",
       "Single row": "Una fila",
       "Classic": "Clásico",
       "Clean": "Minimalista",
-      "Library": "Biblioteca",
-      "Grid": "Cuadrícula",
-      "Rows": "Filas",
-      "Split": "Dividida",
+      "Graphite 2.0": "Graphite 2.0",
       "Cockpit": "Panel",
       "Spotlight": "Destacado",
+      "Bento": "Bento",
+      "Library": "Biblioteca",
+      "Split": "Dividida",
+      "Grid": "Cuadrícula",
+      "Rows": "Filas",
       "Home": "Inicio",
       "Store": "Tienda",
       "Last game": "Último juego"
@@ -187,25 +200,30 @@
     "noDl": "No hay descargas",
     "dlDone": "Actualizados recientemente",
     "twoWeeks": "Últimas dos semanas",
-    "mostPlayed": "Más jugados",
-    "library": "Tu biblioteca",
-    "games": "juegos",
-    "installed": "instalados",
+    "library": "Tu biblioteca: {games} · {installed}",
+    "installed": {
+      "one": "{count} instalado",
+      "other": "{count} instalados"
+    },
     "collections": "Colecciones",
     "allGames": "Todos los juegos",
     "allTime": "Más jugados en total",
     "openDl": "Abrir descargas",
-    "inGameN": "en juego",
-    "onlineN": "en línea",
+    "inGameN": "{count} en juego",
+    "onlineN": "{count} en línea",
     "none": "Aún no has jugado nada."
   },
   "library": {
     "search": "Busca en tu biblioteca",
     "all": "Todos",
     "installed": "Instalados",
+    "isInstalled": "Instalado",
     "notInstalled": "No instalado",
     "never": "Nunca jugado",
-    "sort": "Ordenar",
+    "games": {
+      "one": "{count} juego",
+      "other": "{count} juegos"
+    },
     "sRecent": "Jugados recientemente",
     "sName": "Nombre",
     "sPlaytime": "Tiempo de juego",
@@ -229,6 +247,7 @@
     "noAch": "No hay logros.",
     "latest": "Último desbloqueado",
     "nextUp": "Siguiente",
+    "ofPlayers": "{percent} de los jugadores lo tienen",
     "allDone": "Todos desbloqueados.",
     "lastPlayedOn": "Última vez jugado",
     "since": "En tu biblioteca desde",
@@ -264,18 +283,12 @@
       "Extremadamente positivas"
     ]
   },
-  "libraryFormats": {
-    "game": "{count} juego",
-    "games": "{count} juegos",
-    "ofPlayers": "{count} % de los jugadores lo tienen"
-  },
   "store": {
     "cart": "Añadir al carrito",
     "inCart": "En el carrito",
     "adding": "Añadiendo…",
     "owned": "En la biblioteca",
     "free": "Jugar gratis",
-    "view": "Ver",
     "wish": "Añadir a la lista de deseados",
     "unwish": "Quitar de la lista de deseados",
     "prev": "Anterior",

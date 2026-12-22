@@ -2966,8 +2966,9 @@ div._3_SEiDNs-lzwV7cTF6gcgt {
 /* option rows */
 .gr-gs-row {
 	display: flex;
+	flex-wrap: wrap; /* long choices go below the label in narrow windows */
 	align-items: center;
-	gap: 16px;
+	gap: 8px 16px;
 	padding: 12px 0;
 	border-top: 1px solid var(--gr-border);
 }
@@ -2975,7 +2976,7 @@ div._3_SEiDNs-lzwV7cTF6gcgt {
 	margin-top: 10px;
 }
 .gr-gs-label {
-	flex: 1;
+	flex: 1 1 220px;
 	min-width: 0;
 	display: flex;
 	flex-direction: column;
@@ -2991,6 +2992,7 @@ div._3_SEiDNs-lzwV7cTF6gcgt {
 }
 .gr-gs-seg {
 	flex: none;
+	margin-left: auto;
 	display: flex;
 	gap: 2px;
 	padding: 3px;

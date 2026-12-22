@@ -203,13 +203,10 @@
 (() => {
 	if (location.hostname !== 'store.steampowered.com') return;
 	const front = location.pathname === '/';
-	const de = (document.documentElement.lang || '').startsWith('de');
 /* @include locale.js */
-	const translations = /* @locales store */ {};
-	const language = (document.documentElement.lang || '').toLowerCase().startsWith('es') ? 'spanish' : '';
-	const T = translate(de
-		? { cart: 'In den Warenkorb', inCart: 'Im Warenkorb', adding: 'Wird hinzugefügt …', owned: 'In der Bibliothek', free: 'Kostenlos spielen', view: 'Ansehen', wish: 'Zur Wunschliste hinzufügen', unwish: 'Von der Wunschliste entfernen', prev: 'Vorheriges', next: 'Nächstes', cats: 'Stöbern nach Kategorie', action: 'Action', adventure: 'Abenteuer', rpg: 'Rollenspiel', sim: 'Simulation', strategy: 'Strategie', sports: 'Sport & Rennspiele', free2p: 'Kostenlos spielbar', specials: 'Angebote', rec: 'Empfohlen', recSub: 'passend zu deinen Spielen', top: 'Topseller' }
-		: { cart: 'Add to cart', inCart: 'In cart', adding: 'Adding …', owned: 'In library', free: 'Play for free', view: 'View', wish: 'Add to wishlist', unwish: 'Remove from wishlist', prev: 'Previous', next: 'Next', cats: 'Browse by category', action: 'Action', adventure: 'Adventure', rpg: 'Role-playing', sim: 'Simulation', strategy: 'Strategy', sports: 'Sports & racing', free2p: 'Free to play', specials: 'Specials', rec: 'Recommended', recSub: 'based on what you play', top: 'Top seller' }, translations[language]?.store);
+	const catalogs = /* @locales store */ {};
+	const language = pageLanguage();
+	const T = texts(catalogs, language, 'store');
 	const ART = 'https://shared.steamstatic.com/store_item_assets/steam/apps/';
 	const ICON = {
 		heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
@@ -267,12 +264,12 @@
 	const esc = (s) => String(s ?? '').replace(/[&<>\x22]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 	const parse = (html) => new DOMParser().parseFromString(String(html || ''), 'text/html');
 	const details = {};
-	// the store's country, for prices in its currency: without cc, appdetails
-	// can answer from a cache of another region (prices in RM, R$ ...)
-	const cc = (() => { try { return JSON.parse(document.getElementById('application_config').dataset.config).COUNTRY || ''; } catch (e) { return ''; } })();
+	// the page's country and language: without cc, appdetails can answer from a
+	// cache of another region (prices in RM, R$ ...)
+	const page = (() => { try { return JSON.parse(document.getElementById('application_config').dataset.config); } catch (e) { return {}; } })();
 	const getDetails = (id) =>
 		details[id] ||
-		(details[id] = fetch('/api/appdetails?appids=' + id + '&l=' + (de ? 'german' : 'english') + (cc ? '&cc=' + encodeURIComponent(cc) : ''))
+		(details[id] = fetch('/api/appdetails?appids=' + id + '&l=' + encodeURIComponent(page.LANGUAGE || language) + (page.COUNTRY ? '&cc=' + encodeURIComponent(page.COUNTRY) : ''))
 			.then((r) => r.json())
 			.then((j) => (j && j[id] && j[id].success ? j[id].data : null))
 			.catch(() => null));
@@ -314,7 +311,7 @@
 			const v = window.LocalizationManager && window.LocalizationManager.LocalizeIfToken(s);
 			if (v && v[0] !== '#') return v;
 		} catch (e) { /* not localized */ }
-		if (de || language) return '';
+		if (language !== 'english') return '';
 		const words = s.replace(/^#(LABEL_)?/i, '').replace(/_/g, ' ').toLowerCase().trim();
 		return words.charAt(0).toUpperCase() + words.slice(1);
 	};
@@ -663,46 +660,13 @@
 		try { return new URLSearchParams(W.location.search).get('LANGUAGE') || 'english'; } catch (e) { return 'english'; }
 	})();
 /* @include locale.js */
-	const translations = /* @locales navigation settings home library libraryFormats */ {};
-	const language = steamLang === 'latam' ? 'spanish' : steamLang;
-
-	const STR = {
-		english: {
-			home: 'Home', library: 'Library', store: 'Store', community: 'Community', downloads: 'Downloads', settings: 'Settings',
-			search: 'Search your library and the store', searchStore: 'Search the store for', library_head: 'Library', none: 'No game in your library',
-			collections: 'Collections', notInstalled: 'Not installed', storeHead: 'Store', free: 'Free', h: 'h', min: 'min',
-			discover: 'Discover', wishlist: 'Wishlist', points: 'Points Shop', cart: 'Cart', backCart: 'Back to cart', browse: 'Browse', newTrending: 'New & trending',
-			topSellers: 'Top sellers', specials: 'Specials', free: 'Free to play', categories: 'Categories',
-			catAction: 'Action', catAdventure: 'Adventure', catIndie: 'Indie', catRpg: 'RPG', catSim: 'Simulation', catStrategy: 'Strategy',
-			activity: 'Activity', profile: 'Profile', friends: 'Friends', groups: 'Groups', explore: 'Explore', discussions: 'Discussions',
-			workshop: 'Workshop', market: 'Market', inventory: 'Inventory', badges: 'Badges', console: 'Console',
-			inGame: 'In game', online: 'Online', away: 'Away', offline: 'Offline', invisible: 'Invisible', dnd: 'Do not disturb', dndHint: 'No notifications or chat sounds', setStatus: 'Set your status', searchFriends: 'Search friends', groupChats: 'Group chats', favorites: 'Favorites',
-			addFriend: 'Add a friend', collapse: 'Collapse', expand: 'Show friends', chatWith: 'Chat with', sideHide: 'Hide the side navigation', sideShow: 'Show the side navigation',
-			back: 'Back to friends', popout: 'Open in chat window', send: 'Send', messageTo: 'Message', typing: 'is typing …',
-			today: 'Today', yesterday: 'Yesterday', olderMessages: 'Load older messages', noMessages: 'No messages yet', gameInvite: 'Game invite',
-			failed: 'Not sent', sticker: 'Sticker',
-			more: 'More', news: 'News', charts: 'Charts', steamDeck: 'Steam Deck', content: 'Content', broadcasts: 'Broadcasts', support: 'Steam Support',
-			continuePlaying: 'Continue playing', lastPlayed: 'Last played', total: 'in total', play: 'Play', gamePage: 'Game page',
-		},
-		german: {
-			home: 'Startseite', library: 'Bibliothek', store: 'Shop', community: 'Community', downloads: 'Downloads', settings: 'Einstellungen',
-			search: 'Bibliothek und Shop durchsuchen', searchStore: 'Im Shop suchen nach', library_head: 'Bibliothek', none: 'Kein Spiel in deiner Bibliothek gefunden',
-			collections: 'Sammlungen', notInstalled: 'Nicht installiert', storeHead: 'Shop', free: 'Kostenlos', h: 'Std.', min: 'Min.',
-			discover: 'Entdecken', wishlist: 'Wunschliste', points: 'Punkteshop', cart: 'Warenkorb', backCart: 'Zurück zum Warenkorb', browse: 'Stöbern', newTrending: 'Neu & angesagt',
-			topSellers: 'Topseller', specials: 'Angebote', free: 'Kostenlos spielbar', categories: 'Kategorien',
-			catAction: 'Action', catAdventure: 'Abenteuer', catIndie: 'Indie', catRpg: 'Rollenspiel', catSim: 'Simulation', catStrategy: 'Strategie',
-			activity: 'Aktivität', profile: 'Profil', friends: 'Freunde', groups: 'Gruppen', explore: 'Entdecken', discussions: 'Diskussionen',
-			workshop: 'Workshop', market: 'Markt', inventory: 'Inventar', badges: 'Abzeichen', console: 'Konsole',
-			inGame: 'Im Spiel', online: 'Online', away: 'Abwesend', offline: 'Offline', invisible: 'Unsichtbar', dnd: 'Nicht stören', dndHint: 'Keine Benachrichtigungen und Chat-Töne', setStatus: 'Status festlegen', searchFriends: 'Freunde suchen', groupChats: 'Gruppenchats', favorites: 'Favoriten',
-			addFriend: 'Freund hinzufügen', collapse: 'Einklappen', expand: 'Freunde ausklappen', chatWith: 'Chat mit', sideHide: 'Seitennavigation ausblenden', sideShow: 'Seitennavigation einblenden',
-			back: 'Zurück zu den Freunden', popout: 'Im Chatfenster öffnen', send: 'Senden', messageTo: 'Nachricht an', typing: 'schreibt …',
-			today: 'Heute', yesterday: 'Gestern', olderMessages: 'Ältere Nachrichten laden', noMessages: 'Noch keine Nachrichten', gameInvite: 'Spieleinladung',
-			failed: 'Nicht gesendet', sticker: 'Sticker',
-			more: 'Mehr', news: 'Neuigkeiten', charts: 'Charts', steamDeck: 'Steam Deck', content: 'Inhalte', broadcasts: 'Übertragungen', support: 'Steam-Support',
-			continuePlaying: 'Weiterspielen', lastPlayed: 'Zuletzt gespielt', total: 'insgesamt', play: 'Spielen', gamePage: 'Spielseite',
-		},
-	};
-	const T = Object.assign({}, STR.english, STR[language] || {}, translations[language]?.navigation || {});
+	const catalogs = /* @locales navigation settings home library */ {};
+	const language = clientLanguage(steamLang);
+	const T = texts(catalogs, language, 'navigation');
+	// dates and numbers as the texts' language writes them
+	const locale = { german: 'de-DE', english: 'en-US', french: 'fr-FR', spanish: 'es-ES', latam: 'es-419', russian: 'ru-RU' }[steamLang] || 'en-US';
+	const decimal = (n, digits = 1) => n.toLocaleString(locale, { minimumFractionDigits: digits, maximumFractionDigits: digits });
+	const percent = (n, digits = 0) => (n / 100).toLocaleString(locale, { style: 'percent', maximumFractionDigits: digits });
 
 	/* --- Icons (24px grid, stroke) ----------------------------------------------- */
 	const svg = (d, w = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -831,7 +795,7 @@
 	const pop = qs('.gr-search-pop', searchBox);
 	let results = [];
 	let active = 0;
-	const hours = m => (!m ? '' : m < 90 ? m + ' ' + T.min : (m / 60).toFixed(1).replace('.', steamLang === 'english' ? '.' : ',') + ' ' + T.h);
+	const hours = m => (!m ? '' : m < 90 ? m + ' ' + T.min : decimal(m / 60) + ' ' + T.h);
 	// what Steam's own library lists: games, software (Wallpaper Engine ...),
 	// tools, demos, playtests and non-Steam shortcuts
 	const LIBRARY_TYPES = new Set([1, 2, 4, 8, 65536, 1073741824]);
@@ -987,7 +951,7 @@
 				const price = s.disc ? `<em>-${s.disc}%</em>${esc(s.price)}` : esc(s.price);
 				return `<button type="button" class="gr-search-row gr-search-shop${on(i)}" data-i="${i}"><img src="${esc(s.img)}" alt=""><b>${esc(s.name)}${s.dlc ? ' <i>DLC</i>' : ''}</b><small>${price}</small></button>`;
 			}).join('') : '')
-			+ `<div class="gr-search-sep"></div><button type="button" class="gr-search-row gr-search-store" data-store="1">${svg(I.store)}<b>${esc(T.searchStore)} „${esc(raw)}“</b></button>`;
+			+ `<div class="gr-search-sep"></div><button type="button" class="gr-search-row gr-search-store" data-store="1">${svg(I.store)}<b>${esc(T.searchStore.replace('{q}', () => raw))}</b></button>`;
 		pop.hidden = false;
 		overlay('search', true);
 		askStore(raw);
@@ -1380,8 +1344,7 @@
 	 * local echo and retries), OnTyping() / is_friend_typing drive the typing
 	 * note and AckChatMsg() marks messages as read while the chat is open.
 	 */
-	const locale = { german: 'de-DE', english: 'en-US', french: 'fr-FR', spanish: 'es-ES', latam: 'es-419', italian: 'it-IT', polish: 'pl-PL', russian: 'ru-RU' }[steamLang] || 'en-US';
-	const fmtTime = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
+	const fmtTime = new Intl.DateTimeFormat({ italian: 'it-IT', polish: 'pl-PL' }[steamLang] || locale, { hour: '2-digit', minute: '2-digit' });
 	const fmtDay = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
 	let chatId = null;
 	let lastChatKey = '';

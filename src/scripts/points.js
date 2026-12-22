@@ -14,17 +14,13 @@
  */
 (() => {
 	if (location.hostname !== 'store.steampowered.com' || !location.pathname.startsWith('/points')) return;
-	const de = (document.documentElement.lang || '').startsWith('de');
 /* @include locale.js */
-	const translations = /* @locales points */ {};
-	const language = (document.documentElement.lang || '').toLowerCase().startsWith('es') ? 'spanish' : '';
-	const T = translate(de
-		? { kicker: 'Steam-Punkteshop', title: 'Mach Steam zu deinem.', lead: 'Avatare, Hintergründe, Sticker, Chateffekte und mehr, bezahlt mit Punkten aus deinen Käufen.', points: 'Punkte', how: 'So funktionieren Punkte', history: 'Punkteverlauf', shop: 'Zum Punkteshop' }
-		: { kicker: 'Steam Points Shop', title: 'Make Steam yours.', lead: 'Avatars, backgrounds, stickers, chat effects and more, paid with points from your purchases.', points: 'points', how: 'How points work', history: 'Points history', shop: 'Back to the shop' }, translations[language]?.points);
+	const catalogs = /* @locales points */ {};
+	const T = texts(catalogs, pageLanguage(), 'points');
 	// Steam's label next to the balance (menu column and item dialog)
-	const BALANCE = /^(ihre punkte|ihr guthaben|your points|your balance|tus puntos|tu saldo)$/i;
+	const BALANCE = /^(ihre punkte|ihr guthaben|your points|your balance|tus puntos|tu saldo|vos points|votre solde|point\(s\) restant\(s\)|ваши очки|ваш баланс)$/i;
 	const css = `
-		html:not(.gr-ps-off) [data-gr-ps="banner"], html:not(.gr-ps-off) [data-gr-ps="nav"] { display: none !important; }
+		html:not(.gr-ps-off) [data-gr-ps="banner"], html:not(.gr-ps-off):has(.gr-ps-cats) [data-gr-ps="nav"] { display: none !important; }
 		html.gr-ps-off .gr-ps-hero, html.gr-ps-off .gr-ps-cats { display: none !important; }
 		/* one wide, centred column instead of menu + 1070px column */
 		[data-gr-ps="layout"] { justify-content: center !important; position: relative; z-index: 0; background: var(--gr-bg) !important; }
@@ -64,6 +60,8 @@
 		.gr-ps-cats { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 26px; font-family: var(--gr-font); }
 		.gr-ps-cats i { width: 1px; height: 18px; margin: 0 6px; background: var(--gr-border); }
 		.gr-ps-cats button { height: 32px; padding: 0 13px; border: 1px solid var(--gr-border); border-radius: 999px; background: var(--gr-surface-2); color: var(--gr-text-2); font: inherit; font-size: 12.5px; cursor: pointer; transition: background .15s ease, color .15s ease, border-color .15s ease; }
+		.gr-ps-cats input { box-sizing: border-box; width: 240px; height: 32px; margin-left: auto; padding: 0 13px; border: 1px solid var(--gr-border); border-radius: 999px; outline: none; background: var(--gr-surface-2); color: var(--gr-text); font: inherit; font-size: 12.5px; }
+		.gr-ps-cats input:focus { border-color: color-mix(in srgb, var(--gr-accent) 55%, transparent); }
 		.gr-ps-cats button:hover { background: var(--gr-surface-3, #1c1c22); color: var(--gr-text); }
 		.gr-ps-cats button.gr-on { border-color: transparent; background: var(--gr-text); color: var(--gr-bg); font-weight: 600; }
 
@@ -185,7 +183,7 @@
 		subtitle = '';
 		if (how) old = climb(how, 400);
 		else {
-			const t = [...main.querySelectorAll('div, span, h1, h2')].find((e) => !e.children.length && !e.closest('.gr-ps-hero, .gr-ps-cats') && /^(der |the |la )?(punkteshop|points shop|tienda de puntos)$/i.test(e.textContent.trim()) && e.getBoundingClientRect().top < 320);
+			const t = [...main.querySelectorAll('div, span, h1, h2')].find((e) => !e.children.length && !e.closest('.gr-ps-hero, .gr-ps-cats') && /^(der |the |la )?(punkteshop|points shop|tienda de puntos|boutique des points|(магазин )?предмет(ы|ов) за очки)$/i.test(e.textContent.trim()) && e.getBoundingClientRect().top < 320);
 			if (t) {
 				old = climb(t, 260);
 				const next = [...old.querySelectorAll('div, span, h1, h2, h3')].find((e) => !e.children.length && e !== t && e.textContent.trim());
@@ -305,6 +303,7 @@
 			});
 			hero.after(cats);
 		}
+		categorySearch(col);
 		// the open category
 		const path = location.pathname.replace(/\/$/, '');
 		let best = null;
@@ -314,6 +313,27 @@
 			if ((path === p || path.startsWith(p + '/')) && (!best || p.length > best.p.length)) best = { b, p };
 		}
 		for (const b of cats.querySelectorAll('button')) b.classList.toggle('gr-on', !!best && b === best.b);
+	}
+
+	// Some categories have a search in Steam's (hidden) menu column: a field
+	// next to the chips types into it
+	function categorySearch(col) {
+		const steams = col.querySelector('input');
+		let own = cats.querySelector('input');
+		if (!steams) { if (own) own.remove(); return; }
+		if (!own) {
+			own = document.createElement('input');
+			own.type = 'search';
+			own.addEventListener('input', () => {
+				const to = document.querySelector('[data-gr-ps="nav"] input');
+				if (!to) return;
+				// React only notices a value set through the native setter
+				Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(to, own.value);
+				to.dispatchEvent(new Event('input', { bubbles: true }));
+			});
+			cats.append(own);
+		}
+		if (own.placeholder !== steams.placeholder) { own.placeholder = steams.placeholder; own.value = steams.value; }
 	}
 
 	function rows() {
@@ -370,7 +390,7 @@
 				if (game) mark(game, 'mgame');
 			}
 			// the rest hangs off the button row: [buy] [cancel] at the bottom of the body
-			const cancel = [...box.querySelectorAll('button')].find((b) => /^(abbrechen|cancel|cancelar)$/i.test(b.textContent.trim()));
+			const cancel = [...box.querySelectorAll('button')].find((b) => /^(abbrechen|cancel|cancelar|annuler|отмена)$/i.test(b.textContent.trim()));
 			if (!cancel) continue;
 			mark(cancel, 'mcancel');
 			const row = cancel.parentElement;

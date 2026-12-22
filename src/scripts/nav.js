@@ -121,15 +121,8 @@
 	if (window.__graphiteShellPage) return;
 
 	/* --- Labels ------------------------------------------------------------ */
-	const L = {
-		en: ['Home', 'Discussions', 'Workshop', 'Market', 'Broadcasts', 'Activity', 'Profile', 'Friends', 'Groups', 'Content', 'Badges', 'Inventory', 'Points Shop'],
-		de: ['Startseite', 'Diskussionen', 'Workshop', 'Markt', 'Übertragungen', 'Aktivität', 'Profil', 'Freunde', 'Gruppen', 'Inhalte', 'Abzeichen', 'Inventar', 'Punkteshop'],
-		fr: ['Accueil', 'Discussions', 'Workshop', 'Marché', 'Diffusions', 'Activité', 'Profil', 'Amis', 'Groupes', 'Contenu', 'Badges', 'Inventaire', 'Boutique des points'],
-		es: ['Inicio', 'Discusiones', 'Workshop', 'Mercado', 'Retransmisiones', 'Actividad', 'Perfil', 'Amigos', 'Grupos', 'Contenido', 'Insignias', 'Inventario', 'Tienda de puntos'],
-	};
-	const KEYS = ['home', 'discussions', 'workshop', 'market', 'broadcasts', 'activity', 'profile', 'friends', 'groups', 'content', 'badges', 'inventory', 'points'];
-	const lang = (document.documentElement.lang || 'en').slice(0, 2).toLowerCase();
-	const t = key => (L[lang] || L.en)[KEYS.indexOf(key)];
+/* @include locale.js */
+	const T = texts(/* @locales navigation */ {}, pageLanguage(), 'navigation');
 
 	const css = `
 		.gr-subnav {
@@ -194,7 +187,7 @@
 				const a = document.createElement('a');
 				a.className = 'gr-points-link';
 				a.href = 'https://store.steampowered.com/points/';
-				a.textContent = t('points');
+				a.textContent = T.points;
 				wish.parentElement.insertBefore(a, wish);
 				return true;
 			};
@@ -282,7 +275,7 @@
 			for (const [key, href, active] of items) {
 				const a = document.createElement('a');
 				a.href = href;
-				a.textContent = t(key);
+				a.textContent = T[key];
 				if (active()) a.className = 'gr-active';
 				inner.appendChild(a);
 			}

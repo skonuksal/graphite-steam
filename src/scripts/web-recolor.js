@@ -490,7 +490,7 @@
 	// game page user reviews (React, hashed classes): on top of the cards /
 	// heads / summaries hookAppPage finds by colour, the parts get gr-rv-*
 	// classes by structure (web-app.css)
-	const NEG = /not recommended|nicht empfohlen|non recommand|no recomendado/i;
+	const NEG = /not recommended|nicht empfohlen|non recommand|no recomendado|не рекоменд/i;
 	function hookReviews() {
 		const root = document.getElementById('app_reviews_hash');
 		if (!root) return;

@@ -14,17 +14,7 @@
 	 */
 	const HOME_STYLES = ['Cockpit', 'Spotlight', 'Bento', 'Library'];
 	let homeStyle = null; // until Millennium says which one is set
-	const HS = translate(steamLang === 'german' ? {
-		morning: 'Guten Morgen', day: 'Guten Tag', evening: 'Guten Abend', recent: 'Kürzlich gespielt', friendsOn: 'Freunde online',
-		noFriends: 'Gerade ist niemand online.', downloading: 'Wird heruntergeladen', noDl: 'Keine Downloads', dlDone: 'Kürzlich aktualisiert',
-		twoWeeks: 'Letzte zwei Wochen', mostPlayed: 'Am meisten gespielt', library: 'Deine Bibliothek', games: 'Spiele', installed: 'installiert',
-		collections: 'Sammlungen', allGames: 'Alle Spiele', allTime: 'Am meisten gespielt, insgesamt', openDl: 'Downloads öffnen', inGameN: 'im Spiel', onlineN: 'online', none: 'Noch nichts gespielt.',
-	} : {
-		morning: 'Good morning', day: 'Good afternoon', evening: 'Good evening', recent: 'Recently played', friendsOn: 'Friends online',
-		noFriends: 'Nobody is online right now.', downloading: 'Downloading', noDl: 'Nothing downloading', dlDone: 'Recently updated',
-		twoWeeks: 'Last two weeks', mostPlayed: 'Most played', library: 'Your library', games: 'games', installed: 'installed',
-		collections: 'Collections', allGames: 'All games', allTime: 'Most played, all time', openDl: 'Open downloads', inGameN: 'in game', onlineN: 'online', none: 'Nothing played yet.',
-	}, translations[language]?.home);
+	const HS = texts(catalogs, language, 'home');
 
 	// Art, in the order Steam's own library uses it: the user's custom art, the
 	// local asset cache, then the CDN (newer games keep their art under hashed
@@ -98,7 +88,7 @@
 		const ever = g.filter(a => a.minutes_playtime_forever).sort((a, b) => b.minutes_playtime_forever - a.minutes_playtime_forever).slice(0, 3);
 		return { two: two.reduce((s, a) => s + a.minutes_playtime_last_two_weeks, 0), top: two[0] || null, ever, count: g.length, installed: g.filter(a => a.installed).length };
 	};
-	const rate = b => (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB/s' : b >= 1024 ? Math.round(b / 1024) + ' KB/s' : '');
+	const rate = b => (b >= 1048576 ? decimal(b / 1048576) + ' ' + T.units[2] + T.perSecond : b >= 1024 ? Math.round(b / 1024) + ' ' + T.units[1] + T.perSecond : '');
 
 	// pieces
 	const meta = a => {
@@ -125,7 +115,7 @@
 	const friendsCard = (max, extra = '') => {
 		const list = friendsNow();
 		const n = list.filter(v => v.st === 'ingame').length;
-		return `<section class="gr-hm-card gr-hm-friends${extra}"><h2>${esc(HS.friendsOn)}<span>${list.length}${n ? ' · ' + n + ' ' + esc(HS.inGameN) : ''}</span></h2>`
+		return `<section class="gr-hm-card gr-hm-friends${extra}"><h2>${esc(HS.friendsOn)}<span>${list.length}${n ? ' · ' + esc(countText(HS.inGameN, n, locale)) : ''}</span></h2>`
 			+ `<div class="gr-hm-list">${friendRows(list, max)}</div></section>`;
 	};
 	const dlCard = (extra = '') => {
@@ -144,7 +134,7 @@
 			+ (s.ever.length ? `<small class="gr-hm-sub">${esc(HS.allTime)}</small><div class="gr-hm-list">` + s.ever.map(a => `<button type="button" class="gr-hm-mini gr-hm-top-game" data-act="app" data-id="${a.appid}">`
 				+ `<img alt="" ${iconAttrs(a)}><span>${esc(a.display_name)}</span><small>${esc(hours(a.minutes_playtime_forever))}</small>`
 				+ `<i style="width:${Math.max(4, Math.round(a.minutes_playtime_forever / max * 100))}%"></i></button>`).join('') + '</div>' : '')
-			+ `<small class="gr-hm-lib">${esc(HS.library)}: ${s.count} ${esc(HS.games)} · ${s.installed} ${esc(HS.installed)}</small></section>`;
+			+ `<small class="gr-hm-lib">${esc(HS.library.replace('{games}', countText(LS.games, s.count, locale)).replace('{installed}', countText(HS.installed, s.installed, locale)))}</small></section>`;
 	};
 	const collCard = (extra = '') => `<section class="gr-hm-card gr-hm-colls${extra}"><h2>${esc(HS.collections)}</h2><div class="gr-hm-list">`
 		+ collections().map(c => `<button type="button" class="gr-hm-coll" data-act="go" data-path="/library/collection/${esc(c.id)}"><span>${esc(c.name)}</span><small>${c.n}</small></button>`).join('')
@@ -170,7 +160,7 @@
 			const f = friendsNow();
 			const d = dlNow();
 			const chips = `<div class="gr-hm-chips"><button type="button" class="gr-hm-chip" data-act="dock">`
-				+ `<i class="gr-hm-dot"></i>${f.length} ${esc(HS.onlineN)}${f.some(v => v.st === 'ingame') ? ' · ' + f.filter(v => v.st === 'ingame').length + ' ' + esc(HS.inGameN) : ''}</button>`
+				+ `<i class="gr-hm-dot"></i>${esc(countText(HS.onlineN, f.length, locale))}${f.some(v => v.st === 'ingame') ? ' · ' + esc(countText(HS.inGameN, f.filter(v => v.st === 'ingame').length, locale)) : ''}</button>`
 				+ `<button type="button" class="gr-hm-chip gr-hm-dl${d ? ' gr-busy' : ''}" data-act="go" data-path="/library/downloads">${svg(I.downloads)}<span class="gr-hm-dl-meta">${esc(d ? d.name : HS.noDl)}</span></button></div>`;
 			return (a ? `<img class="gr-hm-spot-art" alt="" ${artAttrs(a, 'hero')}>` : '')
 				+ `<div class="gr-hm-spot">${a ? heroBody(a) : `<p class="gr-hm-muted">${esc(HS.none)}</p>`}`
@@ -221,7 +211,7 @@
 		const bar = qs('.gr-hm-bar i', home);
 		if (bar) bar.style.width = (p === null || Number.isNaN(p) ? 0 : Math.max(0, Math.min(100, p))) + '%';
 		const m = qs('.gr-hm-dl-meta', home);
-		if (m) m.textContent = (homeStyle === 'Spotlight' ? d.name + ' · ' : '') + [p === null || Number.isNaN(p) ? '' : Math.round(p) + ' %', rate(d.rate)].filter(Boolean).join(' · ');
+		if (m) m.textContent = (homeStyle === 'Spotlight' ? d.name + ' · ' : '') + [p === null || Number.isNaN(p) ? '' : percent(p), rate(d.rate)].filter(Boolean).join(' · ');
 	};
 	function renderHome(sec) {
 		const on = sec === 'home' && !!homeStyle && homeStyle !== 'Library' && !themePage.isOpen();
