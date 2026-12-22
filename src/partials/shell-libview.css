@@ -18,6 +18,7 @@
 	border-radius: 16px;
 	background: var(--gr-surface);
 	box-shadow: 0 0 0 8px var(--gr-bg);
+	clip-path: inset(0 -8px -8px); /* that ring, but not over the title bar */
 	color: var(--gr-text);
 	font-family: var(--gr-font);
 	font-size: 13px;

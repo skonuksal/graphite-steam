@@ -147,6 +147,8 @@
       "Steam": "Steam",
       "Rounded": "Abgerundet",
       "Sharp": "Eckig",
+      "Normal": "Normal",
+      "Compact": "Kompakt",
       "Single row": "Einzeilig",
       "Classic": "Klassisch",
       "Clean": "Clean",
@@ -187,7 +189,9 @@
       "--gr-text": "Überschriften und wichtiger Text",
       "--gr-text-2": "Normaler Text",
       "--gr-text-3": "Beschriftungen und Hinweise"
-    }
+    },
+    "titlebar": "Titelleiste",
+    "titlebarHint": "Kompakt macht sie flacher, mit kleinerem Suchfeld."
   },
   "home": {
     "morning": "Guten Morgen",

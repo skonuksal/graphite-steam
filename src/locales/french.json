@@ -147,6 +147,8 @@
       "Steam": "Steam",
       "Rounded": "Arrondis",
       "Sharp": "Carrés",
+      "Normal": "Normale",
+      "Compact": "Compacte",
       "Single row": "Une ligne",
       "Classic": "Classique",
       "Clean": "Épurée",
@@ -187,7 +189,9 @@
       "--gr-text": "Texte principal",
       "--gr-text-2": "Libellés et texte moins important",
       "--gr-text-3": "Indications, compteurs et texte désactivé"
-    }
+    },
+    "titlebar": "Barre de titre",
+    "titlebarHint": "Compacte : moins haute, avec un champ de recherche plus petit."
   },
   "home": {
     "morning": "Bonjour",

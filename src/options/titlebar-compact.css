@@ -1,0 +1,7 @@
+/* Option "Title bar: Compact" (Graphite 2.0): a lower title bar with a smaller
+   search box. The normal sizes and everything built on them: shell.css. */
+:root:root {
+	--gr-shell-top: 40px;
+	--gr-search-h: 28px;
+	--gr-search-w: 400px;
+}

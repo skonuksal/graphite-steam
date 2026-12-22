@@ -1048,6 +1048,97 @@
 		else if (e.key === 'Enter') { if (results.length) pick(active); else searchStore(); e.preventDefault(); }
 		else if (e.key === 'Escape') { input.value = ''; pop.hidden = true; overlay('search', false); input.blur(); } // blur: leaveSearch
 	});
+	// Option "Title bar": only a stylesheet, so the Graphite page switches it at
+	// once. Also checked when this window starts: coming back from Big Picture,
+	// Millennium still has the value from when Steam was started.
+	const setTitleBar = value => {
+		const shell = qs('link[href$="/build/options/shell.css"]');
+		if (!shell) return;
+		const href = shell.href.replace(/shell\.css$/, 'titlebar-compact.css');
+		const link = qs(`link[href="${href}"]`);
+		if (value !== 'Compact') { if (link) link.remove(); } else if (!link) shell.after(Object.assign(el('link'), { rel: 'stylesheet', href }));
+	};
+	const onTitleBar = e => { if (e.detail && e.detail.name === 'Title bar') setTitleBar(e.detail.value); };
+	window.addEventListener('graphite-condition', onTitleBar);
+	cleanup.push(() => window.removeEventListener('graphite-condition', onTitleBar));
+	(async () => {
+		try {
+			const r = await W.Millennium.callServerMethod('core', 'Core_GetBackendConfig', []);
+			const themes = (typeof r === 'string' ? JSON.parse(r) : r).themes;
+			setTitleBar(themes.conditions[themes.activeTheme]['Title bar']);
+		} catch (e) { /* as injected */ }
+	})();
+	// The search box also moves the window: hold it and drag, a plain click still
+	// goes into the field. (A native drag region would swallow every click.)
+	// Steam says where the window is, in device pixels; from there it follows
+	// the mouse's movement.
+	const field = qs('label', searchBox);
+	const win = window.SteamClient && window.SteamClient.Window;
+	let grab = null;
+	let dragged = false;
+	const mouseAt = e => ({ x: e.screenX, y: e.screenY, inX: e.clientX, inY: e.clientY, scale: window.devicePixelRatio });
+	const follow = async g => {
+		g.frame = 0;
+		if (!g.at || g.restoring) return;
+		if (g.now.scale === g.last.scale) {
+			g.at.x += (g.now.x - g.last.x) * g.now.scale;
+			g.at.y += (g.now.y - g.last.y) * g.now.scale;
+		} else {
+			// Onto a monitor with another scaling: positions are in another unit
+			// and the window has another size there, so it is hung on the mouse anew
+			g.restoring = true;
+			await new Promise(r => setTimeout(r, 100));
+			const d = await win.GetWindowDimensions();
+			g.at = { x: d.x + g.now.inX * g.now.scale - g.share * d.width, y: d.y + (g.now.inY - g.y) * g.now.scale };
+			g.restoring = false;
+		}
+		g.last = g.now;
+		win.MoveTo(Math.round(g.at.x), Math.round(g.at.y), false);
+	};
+	// a maximized window goes back to its size first and then hangs on the
+	// mouse at the same place along its width, as with any title bar
+	const unmaximize = async g => {
+		g.restoring = true;
+		const mouse = g.at.x + g.x * window.devicePixelRatio;
+		win.ToggleMaximize();
+		await new Promise(r => setTimeout(r, 150));
+		g.at.x = mouse - g.share * (await win.GetWindowDimensions()).width;
+		g.restoring = false;
+	};
+	field.addEventListener('pointerdown', async e => {
+		dragged = false;
+		if (e.button !== 0 || e.pointerType !== 'mouse' || document.activeElement === input) return;
+		const g = grab = { x: e.clientX, y: e.clientY, share: e.clientX / window.innerWidth, last: mouseAt(e), now: mouseAt(e), at: null, maximized: false, restoring: false, frame: 0 };
+		try {
+			field.setPointerCapture(e.pointerId);
+			const [d, maximized] = await Promise.all([win.GetWindowDimensions(), win.IsWindowMaximized()]);
+			g.maximized = maximized;
+			g.at = { x: d.x, y: d.y };
+		} catch (err) { /* another client: then it only takes clicks */ }
+	});
+	// no focus on pressing down: that comes with letting go
+	field.addEventListener('mousedown', e => { if (grab) e.preventDefault(); });
+	field.addEventListener('pointermove', async e => {
+		if (!(e.buttons & 1)) grab = null; // let go over another window
+		const g = grab;
+		if (!g || !g.at) return;
+		g.now = mouseAt(e);
+		if (!dragged) {
+			if (Math.hypot(g.now.x - g.last.x, g.now.y - g.last.y) < 5) return;
+			dragged = true;
+			if (g.maximized) await unmaximize(g);
+		}
+		if (!g.frame) g.frame = requestAnimationFrame(() => follow(g));
+	});
+	const letGo = e => {
+		const g = grab;
+		grab = null;
+		if (g && e.type === 'pointerup' && !dragged) input.focus();
+	};
+	field.addEventListener('pointerup', letGo);
+	field.addEventListener('pointercancel', letGo);
+	// the click that ends a drag would focus the field through its label
+	field.addEventListener('click', e => { if (dragged) e.preventDefault(); });
 	pop.addEventListener('mousedown', e => {
 		const row = e.target.closest('.gr-search-row');
 		if (!row) return;

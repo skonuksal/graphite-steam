@@ -185,6 +185,22 @@
 				}
 			}
 		},
+		"Title bar": {
+			"description": "Graphite 2.0: the height of the title bar. Compact: lower, with a smaller search box.",
+			"tab": "Layout",
+			"default": "Normal",
+			"values": {
+				"Normal": {},
+				"Compact": {
+					"TargetCss": {
+						"affects": [
+							"^Steam$"
+						],
+						"src": "build/options/titlebar-compact.css"
+					}
+				}
+			}
+		},
 		"Start page": {
 			"description": "Graphite 2.0: what Home shows. Cockpit: your last game, friends online, downloads and recently played. Spotlight: your last game full-bleed. Bento: tiles for game, friends, downloads, playtime and collections. Library: Steam's library home.",
 			"tab": "Layout",

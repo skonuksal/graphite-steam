@@ -147,6 +147,8 @@
       "Steam": "Steam",
       "Rounded": "Redondeadas",
       "Sharp": "Rectas",
+      "Normal": "Normal",
+      "Compact": "Compacta",
       "Single row": "Una fila",
       "Classic": "Clásico",
       "Clean": "Minimalista",
@@ -187,7 +189,9 @@
       "--gr-text": "Encabezados y texto importante",
       "--gr-text-2": "Texto normal",
       "--gr-text-3": "Etiquetas e indicaciones"
-    }
+    },
+    "titlebar": "Barra de título",
+    "titlebarHint": "Compacta la hace más baja, con un buscador más pequeño."
   },
   "home": {
     "morning": "Buenos días",

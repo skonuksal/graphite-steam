@@ -12,13 +12,14 @@
 		// condition -> [label, hint, kind]; kind: 'seg' (choices) or 'toggle' (yes/no)
 		const CONDS = {
 			look: [['Font', G.font, G.fontHint, 'seg'], ['Corners', G.corners, G.cornersHint, 'seg'], ['Hide scrollbars', G.scrollbars, G.scrollbarsHint, 'toggle']],
-			layout: [['Navigation', G.nav, G.navHint, 'seg'], ['Start page', G.home, G.homeHint, 'seg'], ['Open at launch', G.launch, G.launchHint, 'seg'], ['Library view', G.library, G.libraryHint, 'seg'], ['Header', G.header, G.headerHint, 'seg'], ['Store & community pages', G.web, G.webHint, 'toggle'], ['Hide URL bar', G.url, G.urlHint, 'toggle'], ["Hide What's New", G.news, G.newsHint, 'toggle'], ['Hide Add shelf', G.shelf, G.shelfHint, 'toggle'], ['Startup screen', G.splash, G.splashHint, 'toggle']],
+			layout: [['Navigation', G.nav, G.navHint, 'seg'], ['Title bar', G.titlebar, G.titlebarHint, 'seg'], ['Start page', G.home, G.homeHint, 'seg'], ['Open at launch', G.launch, G.launchHint, 'seg'], ['Library view', G.library, G.libraryHint, 'seg'], ['Header', G.header, G.headerHint, 'seg'], ['Store & community pages', G.web, G.webHint, 'toggle'], ['Hide URL bar', G.url, G.urlHint, 'toggle'], ["Hide What's New", G.news, G.newsHint, 'toggle'], ['Hide Add shelf', G.shelf, G.shelfHint, 'toggle'], ['Startup screen', G.splash, G.splashHint, 'toggle']],
 		};
 		// Options that only apply with certain other choices: condition -> the
 		// reason it does not apply right now (or ''). Such rows are greyed out and
 		// say what they need, and come back as soon as the other choice does.
 		const steamHome = v => v.Navigation !== 'Graphite 2.0' || v['Start page'] === 'Library';
 		const REQUIRES = {
+			'Title bar': v => (v.Navigation !== 'Graphite 2.0' ? G.needs20 : ''),
 			'Start page': v => (v.Navigation !== 'Graphite 2.0' ? G.needs20 : ''),
 			'Library view': v => (v.Navigation !== 'Graphite 2.0' ? G.needs20 : ''),
 			'Open at launch': v => (v.Navigation !== 'Graphite 2.0' ? G.needs20 : ''),
@@ -76,9 +77,9 @@
 			paintConds();
 			api('Core_ChangeCondition', [theme, value, name]).then(r => {
 				if (r && r.success === false) throw new Error('failed');
-				// shell.js applies what it can right away (the start page)
+				// shell.js applies what it can right away
 				window.dispatchEvent(new CustomEvent('graphite-condition', { detail: { name, value } }));
-				if (name === 'Start page' || name === 'Library view') return;
+				if (name === 'Start page' || name === 'Library view' || name === 'Title bar') return;
 				// A new layout also changes the scripts of the store and community
 				// pages, which only a Steam restart reloads; the rest needs a UI reload.
 				if (name === 'Navigation') restart = true;

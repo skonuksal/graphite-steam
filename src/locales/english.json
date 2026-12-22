@@ -147,6 +147,8 @@
       "Steam": "Steam",
       "Rounded": "Rounded",
       "Sharp": "Sharp",
+      "Normal": "Normal",
+      "Compact": "Compact",
       "Single row": "Single row",
       "Classic": "Classic",
       "Clean": "Clean",
@@ -187,7 +189,9 @@
       "--gr-text": "Primary text",
       "--gr-text-2": "Labels and less important text",
       "--gr-text-3": "Hints, counters and disabled text"
-    }
+    },
+    "titlebar": "Title bar",
+    "titlebarHint": "Compact makes it lower, with a smaller search box."
   },
   "home": {
     "morning": "Good morning",
