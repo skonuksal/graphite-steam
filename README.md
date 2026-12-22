@@ -78,8 +78,8 @@ Graphite 2.0 is the default layout for the main window. The earlier layouts stay
 
 - **Icon rail** on the left: Home, Library, Store, Community, Downloads (with a progress ring), Graphite settings and Steam settings. The Graphite logo replaces the Steam logo and holds View / Friends / Games / Help.
 - **Start page** of your own for Home (Cockpit, Spotlight, Bento; see [What's new in 2.1](#whats-new-in-21)), or Steam's library home.
-- **Library views** instead of Steam's game list: **Split** (a searchable list and a large preview of the selected game), **Grid** (every cover at a glance) or **Rows** (one row per collection); see [What's new in 2.2](#whats-new-in-22). Search, filters and sort order are shared; game pages get the full width.
-- **One search** in the title bar for your library and the store, with live store suggestions, prices and discounts as you type (`Ctrl K`).
+- **Library views** instead of Steam's game list: **Split** (a searchable list and a large preview of the selected game), **Grid** (every cover at a glance) or **Rows** (one row per collection); see [What's new in 2.2](#whats-new-in-22). Search, filters (installed, your collections, uncategorized, tools) and sort order are shared; game pages get the full width.
+- **One search** in the title bar for your library and the store, with live store suggestions, prices and discounts as you type (`Ctrl K`). Hold the search box and drag to move the window.
 - **Side navigation** for the store (Discover, Wishlist, Points Shop, Cart, browse, categories, news, charts) and the community (activity, profile, friends, groups, discussions, workshop, market, inventory, badges ...). Cart and Steam Support sit at its foot. The page sits next to it in a rounded frame with a floating scrollbar and a thin loading bar. The button next to back / forward folds the side navigation away for a full-width page.
 - **Friends dock** on the right: your favorites from Steam's friends list on top, then friends by status, a status menu (Online, Away, Invisible, Offline, Do not disturb), unread glow and your chats.
 - **Store, redesigned**: hero cards on the store front and on every category page (art, logo, description, price, add to cart, wishlist), a Points Shop with its own banner and category chips, calm capsules, prices and hover cards.
@@ -128,6 +128,7 @@ Everything is set in **Millennium → Themes → Graphite**, and also on the **G
 | **Navigation** | Graphite 2.0 (default), Clean, Classic (Steam's own menus and hover dropdowns) |
 | **Header** | Clean and Classic: single row (default) or the classic two-row layout |
 | **Store & community pages** | Restyle the in-client web pages (on by default) |
+| **Title bar** | Normal (default) or Compact (2.0): lower, with a smaller search box. Switches right away on the Graphite page |
 | **Start page** | What Home shows (2.0): Cockpit (default), Spotlight, Bento, Library. Switches right away on the Graphite page |
 | **Open at launch** | Where the main window opens when Steam starts (2.0): Steam (default, as set in Steam's settings), Home, Library, Store, or the page of your last game |
 | **Library view** | What Library shows (2.0): Split (default), Grid, Rows, Steam. Switches right away on the Graphite page |
@@ -138,7 +139,9 @@ Options other than colors take effect after reloading the UI (the Graphite page 
 
 ### Language
 
-Graphite follows Steam's language. Its own texts (navigation, start pages, library views, the Graphite page, the store hero and the Points Shop) are in English, German and Spanish (Spain and Latin America); other languages get English. The Spanish translation is by [Bruno Gómez](https://github.com/BrunoGGM) and lives in `src/locales/spanish.json`; the build writes it into the scripts.
+Graphite follows Steam's language. Its own texts (navigation, start pages, library views, the Graphite page, the store hero and the Points Shop) are in **English, German, Spanish** (Spain and Latin America), **French and Russian**; other languages get English. The Spanish translation is by [Bruno Gómez](https://github.com/BrunoGGM).
+
+Every language is one file in `src/locales/`, with the same keys as `english.json`; the build writes them into the scripts. Something reads wrong in your language? Corrections are welcome, as an issue or a pull request against that file. `npm test` checks that no text, placeholder or plural form is missing.
 
 ## Install
 
@@ -167,6 +170,10 @@ node tools/build.mjs
 
 Then restart Steam. The build lists any class it can't resolve.
 
+## Troubleshooting
+
+**"An error occurred while rendering this content … in the Millennium frontend".** This comes from Millennium, not from Graphite: a file of Millennium that Steam's browser process has to load isn't active, and Millennium's sidebar then fails as soon as any theme with options is installed. Update Millennium to the newest version and restart Steam. If the message stays, quit Steam and run Millennium's installer again. Still there? Then [Millennium #1051](https://github.com/SteamClientHomebrew/Millennium/issues/1051) is the place for it.
+
 ## How it works
 
 Graphite's source CSS in `src/` uses readable tokens instead of hashes, and a small build step resolves them against your Steam install:
@@ -179,7 +186,7 @@ Graphite's source CSS in `src/` uses readable tokens instead of hashes, and a sm
 - `$(Key)` is the class `Key` from Steam's CSS modules. It must be unique.
 - `$(Key@Anchor)` is `Key` from the module that also defines `Anchor`, for common names like `Container`.
 
-`tools/build.mjs` reads Steam's `steamui/*.js` bundles, extracts every module's `name -> hash` map and writes the resolved CSS and scripts to `build/`. That output is committed, so the theme works without a build step. Current clients (Vite, from December 2026) have no such maps; the build then takes the classes every token had on the last webpack client from `tools/classmap-snapshot.json`, and Millennium maps them to the current client. A token that isn't in the snapshot can't be resolved yet.
+`tools/build.mjs` reads Steam's `steamui/*.js` bundles, extracts every module's `name -> hash` map and writes the resolved CSS and scripts to `build/`. That output is committed, so the theme works without a build step. Current clients (Vite, from December 2026) have no such maps; the build then takes the classes every token had on the last webpack client from `tools/classmap-snapshot.json`, and Millennium maps them to the current client. For the few classes missing from Millennium's table, the snapshot lists the current name as well. A token that isn't in the snapshot can't be resolved yet.
 
 The store and community are Valve's web pages. Older parts use stable class names; newer React parts use Valve's web design system, whose color scales Graphite remaps on `:root`. Small local scripts handle the rest:
 
@@ -195,7 +202,7 @@ Graphite has no server of its own and sends no data anywhere. Besides the Inter 
 | Command | Purpose |
 | --- | --- |
 | `npm run build` | Resolve tokens and write `build/` |
-| `npm test` | Build, then check the translation fallbacks and that the generated scripts parse |
+| `npm test` | Build, then check that every language has every text and that the generated scripts parse |
 | `npm run live` | Inject the built theme into a running Steam started with `-dev` (DevTools on port 8080), without restarting Steam. `--set "Option=Value"` previews an option, `--colors` also injects `colors.css`. On Steam's current client the injected files skip Millennium's class name mapping, so rules on Steam's own classes only show after a Steam restart |
 | `node tools/lookup.mjs <Key or hash>` | Show which Steam module defines a class, plus unique anchors (needs a webpack client, before December 2026) |
 | `node tools/render-docs.mjs ...` | Render the README images from `docs/src` (see [docs/src/README.md](docs/src/README.md)) |
@@ -211,8 +218,8 @@ src/             Source CSS with $(Token) class references
   toasts.css     Desktop notifications
   partials/      Shared pieces pulled in with @import
   options/       Stylesheets toggled by theme options (shell.css = 2.0 layout, webkit.css = store/community)
-  locales/       Translations (spanish.json), written into the scripts by the build
-  scripts/       shell.js (2.0 layout, incl. shell-home.js, shell-theme.js, points.js, nav.js), clean.js (nav.js + theme-page.js),
+  locales/       Graphite's texts, one file per language (english.json is the reference), written into the scripts by the build
+  scripts/       shell.js (2.0 layout, incl. shell-home.js, shell-libview.js, shell-theme.js, library-search.js, points.js, nav.js), clean.js (nav.js + theme-page.js),
                  theme-page.js (Graphite page for Clean / Classic), web-recolor.js (React web pages, incl. marketing.js)
 build/           Generated output loaded by Millennium (do not edit)
 tools/           Build (with classmap-snapshot.json), live preview, lookup and docs render scripts
