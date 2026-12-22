@@ -58,8 +58,11 @@
 .friendlist .avatarHolder.offline::after { display: none; }
 .friendlist .friend:hover .avatarHolder::after { box-shadow: 0 0 0 2px var(--gr-surface-2); }
 
-/* "drag friends here" hint: a small accent-tinted card with an info icon */
-.friendlist .quickAccessFriends.emptyQuickAccess {
+/* "drag friends here" hint: a small accent-tinted card with an info icon. After
+   "Got it" Steam folds it away and only opens it again while something is being
+   dragged. */
+.friendlist .quickAccessFriends.emptyQuickAccess:not(.hintDismissed),
+body.in_global_drag .friendlist .quickAccessFriends.emptyQuickAccess {
 	box-sizing: border-box;
 	display: flex !important;
 	flex-direction: row;
@@ -123,6 +126,25 @@
 .friendlist .socialTabSearchContainer {
 	border-top: 1px solid var(--gr-border) !important;
 }
+/* the voice chat you are in: a calm green bar instead of Steam's glow */
+.friendListHeaderContainer .activeVoiceControls {
+	background: color-mix(in srgb, #5fcf6f 12%, var(--gr-bg)) !important;
+	border-color: color-mix(in srgb, #5fcf6f 26%, transparent) !important;
+	border-image: none !important;
+}
+.friendListHeaderContainer .activeVoiceControls::before {
+	display: none;
+}
+.friendListHeaderContainer .activeVoiceLabels {
+	align-self: center;
+	padding: 0 12px 0 16px !important;
+}
+.activeVoiceLabels .activeVoiceHeader {
+	color: #8bdc97 !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.06em !important;
+}
 /* the dashed outline only while something is being dragged over it */
 .friendlist .quickAccessFriends.emptyQuickAccess .dropTargetBox {
 	display: none !important;
@@ -141,14 +163,22 @@
 .friendTab .tabLabel {
 	text-transform: uppercase !important;
 }
-.TabSearchButton svg,
-.addFriendButton svg {
+.TabSearchButton .searchIconButton svg,
+.addFriendButton svg,
+.friendSearchClear svg {
 	display: none !important;
+}
+.friendTab .friendsTabButtonsContainer {
+	align-items: center;
+}
+.friendTab .friendsTabButtonsContainer > a {
+	display: flex;
 }
 /* search: just the icon until it is opened, then one quiet field */
 .friendTab .TabSearchButton {
 	align-items: center !important;
 	height: 28px !important;
+	margin-top: 0 !important;
 	background: transparent !important;
 	border: 1px solid transparent !important;
 	border-radius: var(--gr-radius-sm) !important;
@@ -182,10 +212,14 @@
 	justify-content: center;
 	width: 28px !important;
 	height: 26px !important;
+	margin-top: 0 !important;
 	background: transparent !important;
 	border-radius: var(--gr-radius-sm);
 	color: var(--gr-text-2);
 	transition: background var(--gr-fast) var(--gr-ease), color var(--gr-fast) var(--gr-ease);
+}
+.TabSearchActive .searchIconButton {
+	width: 0 !important;
 }
 .friendTab .TabSearchButton:not(:has(input)) .searchIconButton:hover,
 .addFriendButton:hover {
@@ -203,6 +237,55 @@
 .addFriendButton::before {
 	-webkit-mask-image: var(--gr-icon-user-plus);
 }
+/* the X that empties a search field (friends list, members of a group chat);
+   Steam shows it as soon as there is text in the field */
+.friendSearchClear {
+	align-items: center;
+	justify-content: center;
+	color: var(--gr-text-2);
+}
+.SearchActive .friendSearchClear {
+	opacity: 1 !important;
+}
+.friendSearchClear:hover {
+	color: var(--gr-text);
+}
+.friendSearchClear::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background: currentColor;
+	-webkit-mask: var(--gr-icon-close) center / 16px 16px no-repeat;
+}
+
+/* friend requests: the button (with their number) and the list it opens */
+.friendTab .friendRequestButton {
+	margin: 0 8px 0 0 !important;
+}
+.friendlist .friendInviteButton:not(.bright):not(:hover) {
+	--friends-invite-accept-icon-stroke: var(--gr-text-2);
+	--friends-invite-decline-icon-stroke: var(--gr-text-2);
+	border-color: var(--gr-border) !important;
+}
+.friendlist .friendInviteButton.bright {
+	background: var(--gr-surface-3) !important;
+	box-shadow: none !important;
+}
+.friendlist .confirmInviteButton {
+	border-radius: var(--gr-radius-sm);
+	background: var(--gr-surface-3) !important;
+	color: var(--gr-text) !important;
+	font-size: 13px !important;
+	line-height: 28px !important;
+	height: 28px !important;
+}
+.friendlist .confirmInviteButton.dim {
+	background: transparent !important;
+	color: var(--gr-text-3) !important;
+}
+.friendlist .confirmInviteButton:not(.dim):hover {
+	background: color-mix(in srgb, var(--gr-text) 16%, var(--gr-surface-2)) !important;
+}
 
 /* --- Section headers ("Online friends", "Offline") --------------------------- */
 .friendlist .groupName {
@@ -219,6 +302,16 @@
 }
 .friendlist .groupName .ExpandPlusMinus {
 	display: none !important;
+}
+/* friends in the same game: its icon right before its name */
+.friendlist .groupName .gameGroupContainer {
+	align-items: center;
+	width: auto !important;
+	margin: 0 2px 0 0 !important;
+}
+.friendlist .groupName .groupIcon {
+	margin: 0 !important;
+	border-radius: 4px !important;
 }
 .friendlist .groupName::before {
 	content: "";
@@ -252,7 +345,8 @@
 }
 
 /* --- Rows (friends + group chats) ------------------------------------------- */
-.friendlist .friend {
+/* (the favorites above the list are .friend too, but tiles, see below) */
+.friendlist .friend:not(.quickAccessFriend) {
 	box-sizing: border-box;
 	height: 46px !important;
 	margin: 1px 8px !important;
@@ -260,15 +354,15 @@
 	border-radius: var(--gr-radius-sm) !important;
 	align-items: center !important;
 }
-.friendlist .friend .avatarHolder,
-.friendlist .friend .avatarHolder img {
+.friendlist .friend:not(.quickAccessFriend) .avatarHolder,
+.friendlist .friend:not(.quickAccessFriend) .avatarHolder img {
 	width: 32px !important;
 	height: 32px !important;
 }
 .friendlist .friend .labelHolder {
 	margin-left: 2px !important;
 }
-.friendlist .friend .playerName {
+.friendlist .friend:not(.quickAccessFriend) .playerName {
 	font-size: 13.5px !important;
 	font-weight: 500 !important;
 }
@@ -285,6 +379,48 @@
 .friendlist .friend:hover,
 .friendlist .ChatRoomList .NoChannels:hover {
 	background: var(--gr-surface-2) !important;
+}
+
+/* Steam's option "Compact friends list & chat view", and the people in a voice
+   channel */
+.friendlist .CompactFriendsList .friend {
+	height: 30px !important;
+}
+.friendlist .CompactFriendsList .friend .avatarHolder,
+.friendlist .CompactFriendsList .friend .avatarHolder img {
+	width: 24px !important;
+	height: 24px !important;
+}
+.friendlist .CompactFriendsList .friend .playerName {
+	font-size: 12.5px !important;
+}
+
+/* favorites: tiles with the avatar, the game's icon on its corner and the name */
+.friendlist .friend.quickAccessFriend {
+	margin: 0 2px !important;
+	border-radius: var(--gr-radius-sm);
+}
+.friendlist .compactQuickAccess .friend.quickAccessFriend {
+	margin: 0 6px !important;
+}
+.friendlist .quickAccessFriend .playerNameQuickAccessContainer {
+	justify-content: center;
+}
+.friendlist .quickAccessFriend :is(.playerName, .clanName) {
+	font-size: 12px !important;
+	font-weight: 500 !important;
+}
+.friendlist .quickAccessFriend .FavoriteFriend_GameIcon {
+	overflow: hidden;
+	border-radius: 5px;
+	box-shadow: 0 0 0 2px var(--gr-bg);
+}
+.friendlist .quickAccessFriend .FavoriteFriend_GameIcon img {
+	border-radius: 0 !important;
+}
+/* the game's icon already says "in game" */
+.friendlist .quickAccessFriend .avatarHolder:has(.FavoriteFriend_GameIcon)::after {
+	display: none;
 }
 
 /* group chats header: same look as the friend group headers */
@@ -394,15 +530,6 @@
 	font-size: 13.5px !important;
 	font-weight: 500 !important;
 }
-/* unread mention marker: accent instead of yellow */
-.friendlist .ChatRoomList .NoChannels > div > div:last-child {
-	color: var(--gr-accent) !important;
-}
-.friendlist .ChatRoomList .NoChannels > div > div:last-child > div {
-	background: var(--gr-accent) !important;
-	border-radius: 50%;
-}
-
 /* empty state ("all group chats you joined are listed here") */
 .friendlist .ChatRoomList .ChatRoomList_Empty {
 	box-sizing: border-box;
@@ -426,6 +553,32 @@
 }
 .friendlist .ChatRoomList .ChatRoomList_Empty a:hover {
 	text-decoration: underline !important;
+}
+
+/* signed out of friends & chat: the note and the button that signs in */
+.$(OfflineContainer@RemotePlayInviteLinkSection) {
+	background: var(--gr-bg) !important;
+}
+.$(summaryText@RemotePlayInviteLinkSection) {
+	color: var(--gr-text) !important;
+	font-size: 17px !important;
+	font-weight: 600 !important;
+	letter-spacing: -0.01em !important;
+	text-transform: none !important;
+}
+.$(detailText@RemotePlayInviteLinkSection) {
+	color: var(--gr-text-2) !important;
+}
+.$(retryButton@RemotePlayInviteLinkSection) {
+	border-radius: var(--gr-radius-sm) !important;
+	background: var(--gr-accent) !important;
+	box-shadow: none !important;
+	color: var(--gr-bg) !important;
+	font-weight: 600 !important;
+	text-transform: none !important;
+}
+.$(retryButton@RemotePlayInviteLinkSection):hover {
+	background: var(--gr-accent-strong) !important;
 }
 
 /* open search field: no inner box, upright placeholder */

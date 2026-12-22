@@ -19,14 +19,49 @@ body,
 	display: none !important;
 }
 
+/* Chats docked to the friends list (one window): the strip between them */
+.singleWindowDivider {
+	border: 0 solid var(--gr-border) !important;
+	border-width: 0 1px 0 0 !important;
+	background: var(--gr-bg) !important;
+}
+.singleWindowDivider:hover {
+	background: var(--gr-surface-3) !important;
+}
+/* ... and the button that unfolds the list again */
+.chatTabOpenFriendsList {
+	display: flex !important;
+	box-sizing: border-box;
+	height: 32px !important;
+	margin: 0 4px 0 8px !important;
+	padding: 0 12px 0 8px !important;
+	border-radius: var(--gr-radius-sm) !important;
+	background: var(--gr-surface-2) !important;
+	color: var(--gr-text-2) !important;
+	font-size: 13px !important;
+	line-height: 32px !important;
+}
+.chatTabOpenFriendsList:hover {
+	background: var(--gr-surface-3) !important;
+	color: var(--gr-text) !important;
+}
+
 /* Header with current user */
 .friendListHeaderContainer,
 .titleBarContainer,
 .currentUserContainer {
 	background: var(--gr-bg) !important;
 }
-.currentUserContainer svg {
+/* Steam's glow in the color of the own status. (Only this one: the arrow of the
+   status menu, Do Not Disturb and "game is private" are svgs in here too.) */
+.currentUserContainer .statusHeaderGlow {
 	display: none;
+}
+.currentUserContainer .ContextMenuButton svg {
+	fill: var(--gr-text-3) !important;
+}
+.currentUserContainer .ContextMenuButton:hover svg {
+	fill: var(--gr-text) !important;
 }
 .currentUserContainer .playerName {
 	color: var(--gr-text) !important;
@@ -171,6 +206,11 @@ body,
 	color: var(--gr-accent) !important;
 	box-shadow: 0 0 8px color-mix(in srgb, var(--gr-accent) 60%, transparent) !important;
 }
+/* you were mentioned: an "@" instead of the dot */
+.ChatUnreadMessageIndicator.UnreadMention .chatUnreadCircle {
+	background-color: transparent !important;
+	box-shadow: none !important;
+}
 
 .friendListFooter {
 	background: var(--gr-bg) !important;
@@ -231,6 +271,6 @@ textarea.chatentry_chatTextarea {
 	font-weight: 600 !important;
 }
 .speakerTimeStamp,
-.ChatMessageBlock .FriendChatTimestamp {
+.ChatMessageBlock .FriendChatTimeStamp {
 	color: var(--gr-text-3) !important;
 }

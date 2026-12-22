@@ -38,6 +38,7 @@
 	--gr-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4.4-4.4'/%3E%3C/svg%3E");
 	--gr-icon-user-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='8' r='3.5'/%3E%3Cpath d='M3.5 20a6.5 6.5 0 0 1 13 0'/%3E%3Cpath d='M19 8v6M16 11h6'/%3E%3C/svg%3E");
 	--gr-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+	--gr-icon-settings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2'/%3E%3Ccircle cx='9' cy='17' r='2'/%3E%3C/svg%3E");
 	--gr-icon-send: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
 }
 
@@ -366,14 +367,49 @@ body,
 	display: none !important;
 }
 
+/* Chats docked to the friends list (one window): the strip between them */
+.singleWindowDivider {
+	border: 0 solid var(--gr-border) !important;
+	border-width: 0 1px 0 0 !important;
+	background: var(--gr-bg) !important;
+}
+.singleWindowDivider:hover {
+	background: var(--gr-surface-3) !important;
+}
+/* ... and the button that unfolds the list again */
+.chatTabOpenFriendsList {
+	display: flex !important;
+	box-sizing: border-box;
+	height: 32px !important;
+	margin: 0 4px 0 8px !important;
+	padding: 0 12px 0 8px !important;
+	border-radius: var(--gr-radius-sm) !important;
+	background: var(--gr-surface-2) !important;
+	color: var(--gr-text-2) !important;
+	font-size: 13px !important;
+	line-height: 32px !important;
+}
+.chatTabOpenFriendsList:hover {
+	background: var(--gr-surface-3) !important;
+	color: var(--gr-text) !important;
+}
+
 /* Header with current user */
 .friendListHeaderContainer,
 .titleBarContainer,
 .currentUserContainer {
 	background: var(--gr-bg) !important;
 }
-.currentUserContainer svg {
+/* Steam's glow in the color of the own status. (Only this one: the arrow of the
+   status menu, Do Not Disturb and "game is private" are svgs in here too.) */
+.currentUserContainer .statusHeaderGlow {
 	display: none;
+}
+.currentUserContainer .ContextMenuButton svg {
+	fill: var(--gr-text-3) !important;
+}
+.currentUserContainer .ContextMenuButton:hover svg {
+	fill: var(--gr-text) !important;
 }
 .currentUserContainer .playerName {
 	color: var(--gr-text) !important;
@@ -518,6 +554,11 @@ body,
 	color: var(--gr-accent) !important;
 	box-shadow: 0 0 8px color-mix(in srgb, var(--gr-accent) 60%, transparent) !important;
 }
+/* you were mentioned: an "@" instead of the dot */
+.ChatUnreadMessageIndicator.UnreadMention .chatUnreadCircle {
+	background-color: transparent !important;
+	box-shadow: none !important;
+}
 
 .friendListFooter {
 	background: var(--gr-bg) !important;
@@ -578,7 +619,7 @@ textarea.chatentry_chatTextarea {
 	font-weight: 600 !important;
 }
 .speakerTimeStamp,
-.ChatMessageBlock .FriendChatTimestamp {
+.ChatMessageBlock .FriendChatTimeStamp {
 	color: var(--gr-text-3) !important;
 }
 
@@ -642,8 +683,11 @@ textarea.chatentry_chatTextarea {
 .friendlist .avatarHolder.offline::after { display: none; }
 .friendlist .friend:hover .avatarHolder::after { box-shadow: 0 0 0 2px var(--gr-surface-2); }
 
-/* "drag friends here" hint: a small accent-tinted card with an info icon */
-.friendlist .quickAccessFriends.emptyQuickAccess {
+/* "drag friends here" hint: a small accent-tinted card with an info icon. After
+   "Got it" Steam folds it away and only opens it again while something is being
+   dragged. */
+.friendlist .quickAccessFriends.emptyQuickAccess:not(.hintDismissed),
+body.in_global_drag .friendlist .quickAccessFriends.emptyQuickAccess {
 	box-sizing: border-box;
 	display: flex !important;
 	flex-direction: row;
@@ -707,6 +751,25 @@ textarea.chatentry_chatTextarea {
 .friendlist .socialTabSearchContainer {
 	border-top: 1px solid var(--gr-border) !important;
 }
+/* the voice chat you are in: a calm green bar instead of Steam's glow */
+.friendListHeaderContainer .activeVoiceControls {
+	background: color-mix(in srgb, #5fcf6f 12%, var(--gr-bg)) !important;
+	border-color: color-mix(in srgb, #5fcf6f 26%, transparent) !important;
+	border-image: none !important;
+}
+.friendListHeaderContainer .activeVoiceControls::before {
+	display: none;
+}
+.friendListHeaderContainer .activeVoiceLabels {
+	align-self: center;
+	padding: 0 12px 0 16px !important;
+}
+.activeVoiceLabels .activeVoiceHeader {
+	color: #8bdc97 !important;
+	font-size: 11px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.06em !important;
+}
 /* the dashed outline only while something is being dragged over it */
 .friendlist .quickAccessFriends.emptyQuickAccess .dropTargetBox {
 	display: none !important;
@@ -725,14 +788,22 @@ textarea.chatentry_chatTextarea {
 .friendTab .tabLabel {
 	text-transform: uppercase !important;
 }
-.TabSearchButton svg,
-.addFriendButton svg {
+.TabSearchButton .searchIconButton svg,
+.addFriendButton svg,
+.friendSearchClear svg {
 	display: none !important;
+}
+.friendTab .friendsTabButtonsContainer {
+	align-items: center;
+}
+.friendTab .friendsTabButtonsContainer > a {
+	display: flex;
 }
 /* search: just the icon until it is opened, then one quiet field */
 .friendTab .TabSearchButton {
 	align-items: center !important;
 	height: 28px !important;
+	margin-top: 0 !important;
 	background: transparent !important;
 	border: 1px solid transparent !important;
 	border-radius: var(--gr-radius-sm) !important;
@@ -766,10 +837,14 @@ textarea.chatentry_chatTextarea {
 	justify-content: center;
 	width: 28px !important;
 	height: 26px !important;
+	margin-top: 0 !important;
 	background: transparent !important;
 	border-radius: var(--gr-radius-sm);
 	color: var(--gr-text-2);
 	transition: background var(--gr-fast) var(--gr-ease), color var(--gr-fast) var(--gr-ease);
+}
+.TabSearchActive .searchIconButton {
+	width: 0 !important;
 }
 .friendTab .TabSearchButton:not(:has(input)) .searchIconButton:hover,
 .addFriendButton:hover {
@@ -787,6 +862,55 @@ textarea.chatentry_chatTextarea {
 .addFriendButton::before {
 	-webkit-mask-image: var(--gr-icon-user-plus);
 }
+/* the X that empties a search field (friends list, members of a group chat);
+   Steam shows it as soon as there is text in the field */
+.friendSearchClear {
+	align-items: center;
+	justify-content: center;
+	color: var(--gr-text-2);
+}
+.SearchActive .friendSearchClear {
+	opacity: 1 !important;
+}
+.friendSearchClear:hover {
+	color: var(--gr-text);
+}
+.friendSearchClear::before {
+	content: "";
+	width: 16px;
+	height: 16px;
+	background: currentColor;
+	-webkit-mask: var(--gr-icon-close) center / 16px 16px no-repeat;
+}
+
+/* friend requests: the button (with their number) and the list it opens */
+.friendTab .friendRequestButton {
+	margin: 0 8px 0 0 !important;
+}
+.friendlist .friendInviteButton:not(.bright):not(:hover) {
+	--friends-invite-accept-icon-stroke: var(--gr-text-2);
+	--friends-invite-decline-icon-stroke: var(--gr-text-2);
+	border-color: var(--gr-border) !important;
+}
+.friendlist .friendInviteButton.bright {
+	background: var(--gr-surface-3) !important;
+	box-shadow: none !important;
+}
+.friendlist .confirmInviteButton {
+	border-radius: var(--gr-radius-sm);
+	background: var(--gr-surface-3) !important;
+	color: var(--gr-text) !important;
+	font-size: 13px !important;
+	line-height: 28px !important;
+	height: 28px !important;
+}
+.friendlist .confirmInviteButton.dim {
+	background: transparent !important;
+	color: var(--gr-text-3) !important;
+}
+.friendlist .confirmInviteButton:not(.dim):hover {
+	background: color-mix(in srgb, var(--gr-text) 16%, var(--gr-surface-2)) !important;
+}
 
 /* --- Section headers ("Online friends", "Offline") --------------------------- */
 .friendlist .groupName {
@@ -803,6 +927,16 @@ textarea.chatentry_chatTextarea {
 }
 .friendlist .groupName .ExpandPlusMinus {
 	display: none !important;
+}
+/* friends in the same game: its icon right before its name */
+.friendlist .groupName .gameGroupContainer {
+	align-items: center;
+	width: auto !important;
+	margin: 0 2px 0 0 !important;
+}
+.friendlist .groupName .groupIcon {
+	margin: 0 !important;
+	border-radius: 4px !important;
 }
 .friendlist .groupName::before {
 	content: "";
@@ -836,7 +970,8 @@ textarea.chatentry_chatTextarea {
 }
 
 /* --- Rows (friends + group chats) ------------------------------------------- */
-.friendlist .friend {
+/* (the favorites above the list are .friend too, but tiles, see below) */
+.friendlist .friend:not(.quickAccessFriend) {
 	box-sizing: border-box;
 	height: 46px !important;
 	margin: 1px 8px !important;
@@ -844,15 +979,15 @@ textarea.chatentry_chatTextarea {
 	border-radius: var(--gr-radius-sm) !important;
 	align-items: center !important;
 }
-.friendlist .friend .avatarHolder,
-.friendlist .friend .avatarHolder img {
+.friendlist .friend:not(.quickAccessFriend) .avatarHolder,
+.friendlist .friend:not(.quickAccessFriend) .avatarHolder img {
 	width: 32px !important;
 	height: 32px !important;
 }
 .friendlist .friend .labelHolder {
 	margin-left: 2px !important;
 }
-.friendlist .friend .playerName {
+.friendlist .friend:not(.quickAccessFriend) .playerName {
 	font-size: 13.5px !important;
 	font-weight: 500 !important;
 }
@@ -869,6 +1004,48 @@ textarea.chatentry_chatTextarea {
 .friendlist .friend:hover,
 .friendlist .ChatRoomList .NoChannels:hover {
 	background: var(--gr-surface-2) !important;
+}
+
+/* Steam's option "Compact friends list & chat view", and the people in a voice
+   channel */
+.friendlist .CompactFriendsList .friend {
+	height: 30px !important;
+}
+.friendlist .CompactFriendsList .friend .avatarHolder,
+.friendlist .CompactFriendsList .friend .avatarHolder img {
+	width: 24px !important;
+	height: 24px !important;
+}
+.friendlist .CompactFriendsList .friend .playerName {
+	font-size: 12.5px !important;
+}
+
+/* favorites: tiles with the avatar, the game's icon on its corner and the name */
+.friendlist .friend.quickAccessFriend {
+	margin: 0 2px !important;
+	border-radius: var(--gr-radius-sm);
+}
+.friendlist .compactQuickAccess .friend.quickAccessFriend {
+	margin: 0 6px !important;
+}
+.friendlist .quickAccessFriend .playerNameQuickAccessContainer {
+	justify-content: center;
+}
+.friendlist .quickAccessFriend :is(.playerName, .clanName) {
+	font-size: 12px !important;
+	font-weight: 500 !important;
+}
+.friendlist .quickAccessFriend .FavoriteFriend_GameIcon {
+	overflow: hidden;
+	border-radius: 5px;
+	box-shadow: 0 0 0 2px var(--gr-bg);
+}
+.friendlist .quickAccessFriend .FavoriteFriend_GameIcon img {
+	border-radius: 0 !important;
+}
+/* the game's icon already says "in game" */
+.friendlist .quickAccessFriend .avatarHolder:has(.FavoriteFriend_GameIcon)::after {
+	display: none;
 }
 
 /* group chats header: same look as the friend group headers */
@@ -978,15 +1155,6 @@ textarea.chatentry_chatTextarea {
 	font-size: 13.5px !important;
 	font-weight: 500 !important;
 }
-/* unread mention marker: accent instead of yellow */
-.friendlist .ChatRoomList .NoChannels > div > div:last-child {
-	color: var(--gr-accent) !important;
-}
-.friendlist .ChatRoomList .NoChannels > div > div:last-child > div {
-	background: var(--gr-accent) !important;
-	border-radius: 50%;
-}
-
 /* empty state ("all group chats you joined are listed here") */
 .friendlist .ChatRoomList .ChatRoomList_Empty {
 	box-sizing: border-box;
@@ -1010,6 +1178,32 @@ textarea.chatentry_chatTextarea {
 }
 .friendlist .ChatRoomList .ChatRoomList_Empty a:hover {
 	text-decoration: underline !important;
+}
+
+/* signed out of friends & chat: the note and the button that signs in */
+._18bmBH7zyngCgHtgY3IEL_ {
+	background: var(--gr-bg) !important;
+}
+._2MByvWz7Ec6CRwKDWFmHrS {
+	color: var(--gr-text) !important;
+	font-size: 17px !important;
+	font-weight: 600 !important;
+	letter-spacing: -0.01em !important;
+	text-transform: none !important;
+}
+.rORRrCcMO9z86bopxDvrH {
+	color: var(--gr-text-2) !important;
+}
+.hL2FPh5NpOjzuylSWv4GY {
+	border-radius: var(--gr-radius-sm) !important;
+	background: var(--gr-accent) !important;
+	box-shadow: none !important;
+	color: var(--gr-bg) !important;
+	font-weight: 600 !important;
+	text-transform: none !important;
+}
+.hL2FPh5NpOjzuylSWv4GY:hover {
+	background: var(--gr-accent-strong) !important;
 }
 
 /* open search field: no inner box, upright placeholder */
@@ -1056,6 +1250,23 @@ textarea.chatentry_chatTextarea {
 	box-shadow: none !important;
 	transition: background var(--gr-fast) var(--gr-ease);
 }
+/* (the name in a tab is a .friend too: no second box inside the pill) */
+.chatTabSetContainer .ChatTab .friend {
+	margin: 0 !important;
+	background: none !important;
+}
+/* no lines between the pills */
+.chatTabSetContainer .ChatTab::before,
+.chatTabSetContainer .ChatTab::after {
+	display: none !important;
+}
+/* Steam puts the microphone at the left edge while a voice chat is running */
+.chatTabSetContainer .ChatTab.VoiceActive {
+	padding-left: 28px !important;
+}
+.chatTabSetContainer .ChatTab .MicStatus {
+	background: none !important;
+}
 .chatTabSetContainer .ChatTab:hover {
 	background: var(--gr-hover) !important;
 }
@@ -1067,12 +1278,14 @@ textarea.chatentry_chatTextarea {
 	align-items: center !important;
 	gap: 6px;
 }
-.chatTabSetContainer .ChatTab .playerName {
+.chatTabSetContainer .ChatTab .playerName,
+.chatTabSetContainer .ChatTab .ChatTabContent_ChatRoomName {
 	color: var(--gr-text-2) !important;
 	font-size: 13px !important;
 	font-weight: 500 !important;
 }
-.chatTabSetContainer .ChatTab.Active .playerName {
+.chatTabSetContainer .ChatTab.Active .playerName,
+.chatTabSetContainer .ChatTab.Active .ChatTabContent_ChatRoomName {
 	color: var(--gr-text) !important;
 }
 .chatTabSetContainer .ChatTab .avatarHolder,
@@ -1113,14 +1326,79 @@ textarea.chatentry_chatTextarea {
 	background: currentColor;
 	-webkit-mask: var(--gr-icon-close) center / 12px 12px no-repeat;
 }
-/* unread tab */
-.chatTabSetContainer .ChatTab.HasUnreadMessages .playerName,
-.chatTabSetContainer .ChatTab.UnreadMessages .playerName {
+/* unread tab: the name in the accent and a dot (Steam: an orange glow), where
+   the X appears on hover */
+.chatTabSetContainer .ChatTab:has(.UnreadGlow) .playerName,
+.chatTabSetContainer .ChatTab:has(.UnreadGlow) .ChatTabContent_ChatRoomName {
 	color: var(--gr-accent) !important;
+}
+.ChatTab .UnreadGlow {
+	inset: 0 !important;
+	width: auto !important;
+	height: auto !important;
+	background: none !important;
+}
+.ChatTab .UnreadGlow .UnreadCircle {
+	right: 13px !important;
+	top: 50%;
+	bottom: auto !important;
+	width: 6px !important;
+	height: 6px !important;
+	margin-top: -3px;
+	background: var(--gr-accent) !important;
+}
+.ChatTab:hover .UnreadGlow {
+	display: none;
+}
+
+/* tabs that don't fit: the button behind the last one and its menu */
+.chatTabSelector {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 32px !important;
+	height: 32px !important;
+	border-radius: var(--gr-radius-sm) !important;
+	background: transparent !important;
+}
+.chatTabSelector:hover {
+	background: var(--gr-hover) !important;
+}
+.chatTabSelector svg {
+	margin: 0 !important;
+	fill: var(--gr-text-2) !important;
+}
+.chatTabSelector.UnreadMessages svg {
+	fill: var(--gr-accent) !important;
+}
+.chatTabSelector.UnreadMessages .ChatUnreadMessageIndicator {
+	display: none !important;
+}
+.ChatTabContextMenuItem {
+	padding: 0 !important;
+}
+.ChatTabContextMenuItem .ChatTab {
+	width: 200px !important;
+	height: 32px !important;
+	border-radius: var(--gr-radius-sm) !important;
+	background: none !important;
+}
+.ChatTabContextMenuItem .ChatTab::before,
+.ChatTabContextMenuItem .ChatTab::after {
+	display: none !important;
+}
+.ChatTabContextMenuItem .ChatTab .friend {
+	margin: 0 !important;
+	background: none !important;
+}
+.ChatTabContextMenuItem .ChatTab .MicStatus {
+	background: none !important;
 }
 
 /* --- Message area ------------------------------------------------------------- */
-.chatWindow .chatHeader {
+/* An empty strip in a chat with one friend. In a group chat it is the header
+   with the only buttons for the group's notifications and settings. */
+.chatWindow .chatHeader:empty {
 	display: none !important;
 }
 .chatWindow .chatHistory,
@@ -1141,7 +1419,12 @@ textarea.chatentry_chatTextarea {
 }
 /* date divider */
 .chatWindow .msg.timeDivision {
+	/* long ones wrap, and in Steam's fixed 18px they ran into the next message */
+	height: auto !important;
+	min-height: 18px;
 	margin: 10px 0 !important;
+	line-height: 18px !important;
+	text-align: center;
 	color: var(--gr-text-3) !important;
 	font-size: 11px !important;
 	font-weight: 600 !important;
@@ -1150,6 +1433,19 @@ textarea.chatentry_chatTextarea {
 .chatWindow .msg.timeDivision .preHorizDivider,
 .chatWindow .msg.timeDivision .horizDivider {
 	background: var(--gr-border) !important;
+}
+/* "new messages since ..." in the accent, a longer pause as a dashed line */
+.chatWindow .msg.timeDivision.new_messages {
+	color: var(--gr-accent) !important;
+}
+.chatWindow .msg.timeDivision.new_messages .preHorizDivider,
+.chatWindow .msg.timeDivision.new_messages .horizDivider {
+	background: color-mix(in srgb, var(--gr-accent) 45%, transparent) !important;
+}
+.chatWindow .msg.timeDivision.time_passes .preHorizDivider,
+.chatWindow .msg.timeDivision.time_passes .horizDivider {
+	border-color: var(--gr-border) !important;
+	background: transparent !important;
 }
 /* messages */
 .chatWindow .ChatMessageBlock {
@@ -1163,7 +1459,7 @@ textarea.chatentry_chatTextarea {
 	font-weight: 600 !important;
 }
 .chatWindow .speakerTimeStamp,
-.chatWindow .FriendChatTimestamp {
+.chatWindow .FriendChatTimeStamp {
 	color: var(--gr-text-3) !important;
 	font-size: 11px !important;
 }
@@ -1173,8 +1469,144 @@ textarea.chatentry_chatTextarea {
 	font-size: 14px !important;
 	line-height: 1.5 !important;
 }
+/* Steam's option "Chat Font Size" */
+.chatWindow .smallChatFont .msgText {
+	font-size: 12px !important;
+}
+.chatWindow .largeChatFont .msgText {
+	font-size: 16.5px !important;
+}
+.chatWindow .smallChatFont .speakerName {
+	font-size: 12px !important;
+}
+.chatWindow .largeChatFont .speakerName {
+	font-size: 15.5px !important;
+}
 .chatWindow .msgText a {
 	color: var(--gr-accent) !important;
+}
+/* the message under the pointer and its little toolbar (react, copy ...) */
+.chatWindow .MsgWithAddons:hover {
+	border-radius: var(--gr-radius-sm);
+	background: var(--gr-hover) !important;
+}
+.chatWindow .MsgWithAddons .Addons {
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius-sm);
+	background: var(--gr-surface-3) !important;
+	box-shadow: var(--gr-shadow-sm) !important;
+}
+/* quotes, code and link previews: flat cards instead of blue gradients */
+.chatWindow .QuoteMessage {
+	padding: 8px 12px !important;
+	border-left: 2px solid var(--gr-accent) !important;
+	border-radius: 0 var(--gr-radius-sm) var(--gr-radius-sm) 0 !important;
+	background: var(--gr-surface-2) !important;
+	box-shadow: none !important;
+	color: var(--gr-text-2) !important;
+	font-style: normal !important;
+}
+.chatWindow .PreMessage,
+.chatWindow .CodeMessage {
+	margin: 4px 0 8px !important;
+	padding: 10px 12px !important;
+	border: 1px solid var(--gr-border) !important;
+	border-radius: var(--gr-radius-sm) !important;
+	background: var(--gr-surface) !important;
+	box-shadow: none !important;
+}
+.chatWindow .msg .ChatMessageOpenGraph,
+.chatWindow .msg .SteamPublishedFile {
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius) !important;
+	background: var(--gr-surface) !important;
+	box-shadow: none !important;
+	color: var(--gr-text-2) !important;
+	font-family: inherit !important;
+}
+/* invites (games, groups, trades, broadcasts) and store pages: the same card */
+.chatWindow .ChatMessageInvite:not(.InviteDialog),
+.chatWindow .msg.isCurrentUser .TradeOfferInvite,
+.chatWindow .ChatMessageSteamStore,
+.chatWindow .BBCodeYouTubeComponent:not(.Minimized),
+.chatWindow .BBCodeOEmbedComponent {
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius) !important;
+	background: var(--gr-surface) !important;
+	box-shadow: none !important;
+	color: var(--gr-text-2) !important;
+	font-family: inherit !important;
+}
+.chatWindow .ChatMessageInvite .leftInviteContainer {
+	background: none !important;
+}
+.chatWindow .ChatMessageInvite :is(.groupName, .productName) {
+	color: var(--gr-text) !important;
+	font-size: 17px !important;
+	font-weight: 600 !important;
+	line-height: 24px !important;
+	letter-spacing: -0.01em !important;
+}
+.chatWindow .ChatMessageInvite .groupTagline {
+	color: var(--gr-text-3) !important;
+	font-style: normal !important;
+}
+.chatWindow .TradeOfferInvite .leftInviteContainer .SVGIcon_Trade {
+	background: var(--gr-accent) !important;
+	box-shadow: 0 0 0 3px var(--gr-surface) !important;
+}
+.chatWindow .TradeOfferInvite .leftInviteContainer .SVGIcon_Trade :is(path, polygon) {
+	fill: var(--gr-bg) !important;
+}
+.chatWindow .ChatMessageSteamStore_GameDetails,
+.chatWindow .ChatMessageSteamStore_Header {
+	background: none !important;
+}
+.chatWindow .ChatMessageSteamStore_ViewStore {
+	border: none !important;
+	border-radius: var(--gr-radius-sm) !important;
+	background: var(--gr-accent) !important;
+	color: var(--gr-bg) !important;
+	font-weight: 600 !important;
+	text-shadow: none !important;
+}
+.chatWindow .ChatMessageSteamStore_ViewStore:hover {
+	background: var(--gr-accent-strong) !important;
+}
+/* Steam's blurred copy of the picture behind it */
+.chatWindow .OpenGraphImgBackground {
+	display: none !important;
+}
+.chatWindow .msg .OpenGraphMessageURL,
+.chatWindow .msg .OpenGraphMessageURL_full {
+	background: transparent !important;
+	color: var(--gr-text-3) !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+}
+.chatWindow .msg .OpenGraphFooter:hover .OpenGraphMessageURL {
+	color: var(--gr-text-2) !important;
+}
+.chatWindow .mention {
+	border: none !important;
+	background: var(--gr-surface-3) !important;
+	color: var(--gr-text-2) !important;
+	font-weight: 500 !important;
+}
+.chatWindow .mention.me {
+	background: color-mix(in srgb, var(--gr-accent) 24%, transparent) !important;
+	color: var(--gr-accent-strong) !important;
+}
+.chatWindow .mention .MentionAtSymbol {
+	color: inherit !important;
+	opacity: 0.7;
+}
+.chatWindow .MessageReaction {
+	border-radius: var(--gr-radius-sm) !important;
+	background: var(--gr-surface-2) !important;
+}
+.chatWindow .MessageReaction:hover {
+	background: var(--gr-surface-3) !important;
 }
 .chatWindow .ChatMessageBlock .avatarHolder img {
 	border-radius: 50% !important;
@@ -1194,6 +1626,10 @@ textarea.chatentry_chatTextarea {
 	opacity: 0.85;
 	transition: opacity var(--gr-fast) var(--gr-ease), color var(--gr-fast) var(--gr-ease);
 }
+/* Steam hides it with people who are no friends (yet) and without a connection */
+:is(.NotAFriendOrApproved, .SuspiciousChat, .errorDisconnected) .inviteAnotherFriendButton {
+	display: none !important;
+}
 .chatWindow .inviteAnotherFriendButton:hover {
 	opacity: 1;
 	color: var(--gr-text);
@@ -1207,6 +1643,64 @@ textarea.chatentry_chatTextarea {
 	height: 16px;
 	background: currentColor;
 	-webkit-mask: var(--gr-icon-user-plus) center / 16px 16px no-repeat;
+}
+
+/* voice chat with one friend: a bar above the messages (who is in it, start,
+   stop), in the calm green of the other voice controls while you are talking */
+.OneOnOneVoiceRoomControls {
+	align-items: center;
+	border-bottom: 1px solid var(--gr-border);
+	background: var(--gr-surface) !important;
+	box-shadow: none !important;
+}
+.OneOnOneVoiceRoomControls.OneOnOneVoiceActive {
+	border-color: color-mix(in srgb, #5fcf6f 26%, transparent);
+	background: color-mix(in srgb, #5fcf6f 12%, var(--gr-bg)) !important;
+}
+.OneOnOneVoiceMembers {
+	align-items: center;
+}
+.OneOnOneVoiceRoomControls .friend {
+	margin: 0 6px 0 0 !important;
+}
+.OneOnOneVoiceRoomControls .friend .avatarHolder img.avatar {
+	border: none !important;
+	box-shadow: none !important;
+}
+.OneOnOneVoiceStatusLabel {
+	margin-top: 0 !important;
+	color: var(--gr-text-2) !important;
+}
+.OneOnOneVoiceActive .OneOnOneVoiceStatusLabel {
+	color: #a9e6b2 !important;
+}
+.OneOnOneVoiceRoomControls .inviteButton {
+	align-self: center !important;
+	margin-top: 0 !important;
+}
+/* Steam's own buttons in chats (voice, invites): their colors without gradients */
+.inviteButton {
+	min-height: 30px !important;
+	border-radius: var(--gr-radius-sm) !important;
+	background: var(--gr-accent) !important;
+	color: var(--gr-bg) !important;
+	font-family: inherit !important;
+	font-size: 13px !important;
+	font-weight: 600 !important;
+	transition: filter var(--gr-fast) var(--gr-ease);
+}
+.inviteButton:hover {
+	filter: brightness(1.12);
+}
+.inviteButton.inviteButtonJoinVoice {
+	background: #5fcf6f !important;
+}
+.inviteButton.inviteButtonJoinGame {
+	background: #90ba3c !important;
+}
+.inviteButton.inviteButtonDeclineVoice {
+	background: #e5484d !important;
+	color: #fff !important;
 }
 
 /* typing indicator + scroll-to-bottom */
@@ -1231,7 +1725,7 @@ textarea.chatentry_chatTextarea {
 	box-sizing: border-box;
 	align-items: center !important;
 	gap: 8px;
-	padding: 10px 12px 12px !important;
+	padding: 10px 24px 12px 12px !important; /* right: the window's resize grip */
 	background: var(--gr-bg) !important;
 	border-top: 1px solid var(--gr-border) !important;
 }
@@ -1255,6 +1749,12 @@ textarea.chatentry_chatTextarea {
 	font-size: 14px !important;
 	line-height: 1.4 !important;
 	transition: border-color var(--gr-fast) var(--gr-ease);
+}
+.chatWindow .smallChatFont .chatTextarea {
+	font-size: 12px !important;
+}
+.chatWindow .largeChatFont .chatTextarea {
+	font-size: 16.5px !important;
 }
 .chatWindow .chatTextarea:focus {
 	border-color: var(--gr-accent) !important;
@@ -1341,6 +1841,8 @@ textarea.chatentry_chatTextarea {
 	display: flex !important;
 	align-items: center;
 	justify-content: center;
+	flex: none !important;
+	min-width: 0 !important;
 	width: 36px !important;
 	height: 36px !important;
 	margin: 0 !important;
@@ -1373,6 +1875,82 @@ textarea.chatentry_chatTextarea {
 }
 .chatWindow .ChatMessageEntryVoice .VoiceToggle:hover {
 	background: var(--gr-hover) !important;
+}
+
+/* Steam places the icon at a fixed spot in its larger button */
+.chatWindow .ChatMessageEntryVoice .VoiceToggleIconCtn {
+	position: static !important;
+	width: 24px !important;
+	height: 24px !important;
+}
+/* suggestions while typing (:emoticon, @member, /command): a menu above the row.
+   Steam leaves its place to the row's layout, and with ours it lay over the
+   text being typed. */
+.chatWindow .mentionDialogPosition {
+	top: 0 !important;
+}
+.chatWindow .mentionDialog {
+	padding: 4px !important;
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius);
+	background: var(--gr-surface-2) !important;
+	box-shadow: var(--gr-shadow) !important;
+}
+.chatWindow .mentionSearchText {
+	margin: 6px 10px !important;
+	color: var(--gr-text-3) !important;
+}
+.chatWindow .suggestOption {
+	margin: 0 !important;
+	padding: 2px 10px !important;
+	border-radius: var(--gr-radius-sm);
+	color: var(--gr-text-2) !important;
+}
+.chatWindow .suggestOption.selected {
+	background: var(--gr-active) !important;
+	color: var(--gr-text) !important;
+}
+.chatWindow .mentionAvatar {
+	position: static !important;
+	margin: 5px 8px 5px 0 !important;
+	border-radius: 50%;
+}
+.chatWindow .SlashCommandSuggestion {
+	margin: 0 !important;
+}
+.chatWindow .SlashCommandSuggestion_SlashCommandDescription {
+	color: var(--gr-text-3) !important;
+}
+/* Steam's option "Compact friends list & chat view": a lower row */
+.chatWindow .chatEntry.compactView {
+	gap: 6px;
+	padding: 6px 24px 8px 8px !important;
+}
+.chatWindow .compactView .chatTextarea {
+	min-height: 34px !important;
+	height: 34px;
+	padding: 7px 12px !important;
+}
+.chatWindow .compactView .chatEntryControls > .chatSubmitButton {
+	width: 34px !important;
+	height: 34px !important;
+	min-height: 0 !important;
+}
+.chatWindow .compactView :is(.chatEntryActionsContainer, .chatEntryActionsGroup, .ChatMessageEntryVoice) {
+	height: 34px !important;
+}
+.chatWindow .compactView .chatEntryActionsGroup > button,
+.chatWindow .compactView .ChatMessageEntryVoice .VoiceToggle {
+	width: 28px !important;
+	height: 28px !important;
+}
+/* in a voice chat: leave, microphone and sound, on Steam's green */
+.chatWindow .ChatMessageEntryVoice.Active {
+	background: color-mix(in srgb, #5fcf6f 12%, var(--gr-surface)) !important;
+	border-color: color-mix(in srgb, #5fcf6f 34%, transparent) !important;
+}
+.chatWindow .ChatMessageEntryVoice.Active svg {
+	color: #a9e6b2 !important;
 }
 
 /* --- Message avatars: round, no status bar ------------------------------------ */
@@ -1444,6 +2022,102 @@ textarea.chatentry_chatTextarea {
 }
 
 /* --- Group chats ------------------------------------------------------------------------ */
+/* header: icon, name and tagline, members, then the group's buttons */
+.chatWindow .chatHeader {
+	border-bottom: 1px solid var(--gr-border);
+}
+.chatRoomGroupHeader {
+	align-items: center;
+	gap: 10px;
+	padding: 10px 14px !important;
+	border-bottom: none !important;
+}
+.chatRoomGroupHeader .ChatRoomGroupAvatar {
+	width: 38px !important;
+	height: 38px !important;
+}
+.chatRoomGroupHeader .ChatRoomGroupAvatar_initials {
+	font-size: 18px !important;
+}
+.chatRoomGroupHeaderName {
+	margin: 0 !important;
+	color: var(--gr-text) !important;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+	line-height: 20px !important;
+	letter-spacing: -0.01em;
+}
+.chatRoomGroupHeaderTagline {
+	margin: 0 !important;
+	color: var(--gr-text-3) !important;
+	font-size: 12px !important;
+	font-style: normal !important;
+	font-weight: 400 !important;
+	line-height: 17px !important;
+	letter-spacing: 0 !important;
+}
+.chatRoomGroupControls {
+	flex-direction: row-reverse !important;
+	align-items: center;
+	gap: 16px;
+}
+.chatRoomOptions {
+	gap: 2px;
+	margin: 0 !important;
+}
+.chatRoomButton {
+	display: flex !important;
+	align-items: center;
+	justify-content: center;
+	width: 32px !important;
+	height: 32px !important;
+	margin: 0 !important;
+	border-radius: var(--gr-radius-sm);
+	color: var(--gr-text-2);
+	transition: background var(--gr-fast) var(--gr-ease), color var(--gr-fast) var(--gr-ease);
+}
+.chatRoomButton:not(.Disabled):hover {
+	background: var(--gr-hover);
+	color: var(--gr-text);
+}
+.chatRoomButton svg {
+	display: none !important;
+}
+.chatRoomButton::before {
+	content: "";
+	width: 18px;
+	height: 18px;
+	background: currentColor;
+	-webkit-mask: var(--gr-icon-settings) center / 18px 18px no-repeat;
+}
+.chatRoomButton.ManageNotifications::before {
+	-webkit-mask-image: var(--gr-icon-bell);
+}
+.chatRoomButton.InviteToGroupChat::before {
+	-webkit-mask-image: var(--gr-icon-user-plus);
+}
+.chatRoomGroupHeader .chatRoomGroupStats {
+	align-self: center !important;
+	gap: 14px;
+}
+.chatRoomGroupHeader .statMemberStat {
+	margin: 0 !important;
+	color: var(--gr-text-3) !important;
+	font-size: 12px !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+}
+.chatRoomGroupHeader .statMembersTotal .statCircle {
+	background: var(--gr-text-3) !important;
+}
+/* narrow windows: the numbers go below the buttons, as in Steam */
+@media (max-width: 520px) {
+	.chatRoomGroupControls {
+		flex-direction: column !important;
+		align-items: flex-end;
+		gap: 2px;
+	}
+}
 /* channel column: labelled groups, rows like the side navigation */
 .chatRoomChannelGroups {
 	padding: 6px 8px !important;
@@ -1489,6 +2163,34 @@ textarea.chatentry_chatTextarea {
 .chatRoomVoiceChannel:hover {
 	background: var(--gr-hover) !important;
 }
+/* A voice channel is a box: its name, the people in it and, while you are in
+   it, the buttons to talk in text and to leave. Steam makes it exactly as wide
+   as the column, so with our margins it was cut off on the right. */
+.chatRoomVoiceChannel {
+	box-sizing: border-box;
+	min-height: 0;
+	padding: 0 0 3px !important;
+	border: 1px solid transparent !important;
+}
+.chatRoomGroupNavColumn:not(.chatRoomGroupNavCollapsed) .chatRoomVoiceChannel {
+	width: auto !important;
+}
+.chatRoomVoiceChannel.ActiveVoiceChannel {
+	border-color: color-mix(in srgb, #5fcf6f 26%, transparent) !important;
+	background: color-mix(in srgb, #5fcf6f 9%, var(--gr-surface)) !important;
+}
+.chatRoomVoiceChannelIconGlow {
+	display: none !important;
+}
+.chatRoomVoiceChannel .chatRoomTextChannel {
+	min-height: 0;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+/* folded column: 46px, only icons */
+.chatRoomGroupNavCollapsed .chatRoomChannelGroups {
+	padding: 6px 2px !important;
+}
 .chatRoomTextChannel.ActiveTextChannel {
 	background: var(--gr-surface-2) !important;
 }
@@ -1500,7 +2202,8 @@ textarea.chatentry_chatTextarea {
 	font-style: normal !important;
 	font-weight: 500 !important;
 }
-.chatRoomTextChannel.ActiveTextChannel .chatRoomTextChannelName {
+.chatRoomTextChannel.ActiveTextChannel .chatRoomTextChannelName,
+.chatRoomVoiceChannel.ActiveVoiceChannel .chatRoomVoiceChannelName {
 	color: var(--gr-text) !important;
 }
 .chatRoomTextChannel svg,
@@ -1515,16 +2218,51 @@ textarea.chatentry_chatTextarea {
 	padding: 8px 0 !important;
 	text-align: center !important;
 }
+.msg.serverMsg + .msg.serverMsg {
+	padding-top: 0 !important;
+}
 .msg.serverMsg .msgText {
-	padding: 4px 12px;
-	border-radius: 999px;
+	width: auto !important;
+	max-width: 100% !important;
+	margin: 0 !important;
+	padding: 4px 12px !important;
+	text-align: center !important;
+	border-radius: 14px;
 	background: var(--gr-surface-2);
 	color: var(--gr-text-3) !important;
 	font-size: 12.5px !important;
 }
 
 /* member list: filter field and header */
+/* (Steam's field is 24px high and cut ours off) */
+.MemberListOptionsContainer .socialInputContainer {
+	max-height: 30px !important;
+}
+.MemberListOptionsContainer .inputContainer {
+	position: relative;
+	height: 30px !important;
+}
+.MemberListOptionsContainer .inputContainer::before {
+	content: "";
+	position: absolute;
+	left: 9px;
+	top: 8px;
+	width: 14px;
+	height: 14px;
+	background: var(--gr-text-3);
+	-webkit-mask: var(--gr-icon-search) center / 14px 14px no-repeat;
+	pointer-events: none;
+}
+.MemberListOptionsContainer .friendSearchClear {
+	top: 2px !important;
+}
+/* folded member list: 46px, no room for a scrollbar */
+.MemberListViewCompact ::-webkit-scrollbar {
+	width: 0 !important;
+}
 .MemberListOptionsContainer .friendSearchInput {
+	box-sizing: border-box !important;
+	padding: 0 28px 0 29px !important;
 	height: 30px !important;
 	border: 1px solid var(--gr-border) !important;
 	border-radius: var(--gr-radius-sm) !important;

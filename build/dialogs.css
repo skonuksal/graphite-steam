@@ -38,6 +38,7 @@
 	--gr-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4.4-4.4'/%3E%3C/svg%3E");
 	--gr-icon-user-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='8' r='3.5'/%3E%3Cpath d='M3.5 20a6.5 6.5 0 0 1 13 0'/%3E%3Cpath d='M19 8v6M16 11h6'/%3E%3C/svg%3E");
 	--gr-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+	--gr-icon-settings: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9M17 7h3M4 17h3M11 17h9'/%3E%3Ccircle cx='15' cy='7' r='2'/%3E%3Ccircle cx='9' cy='17' r='2'/%3E%3C/svg%3E");
 	--gr-icon-send: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h13'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E");
 }
 
@@ -565,6 +566,147 @@ body .PopupFullWindow {
 .PagedSettingDialog_ContentColumn,
 .PagedSettingsDialog_PageContent {
 	background: var(--gr-surface) !important;
+}
+/* --- Group chats: settings, notifications, invites --------------------------- */
+/* page list like the one above, on the right a flat surface up to the edge */
+.xSTLmzylFJdIfak7ZdhuA {
+	box-sizing: border-box;
+	width: 204px;
+	max-width: none !important;
+	flex: none;
+	padding: 34px 8px 4px !important;
+	border-right: 1px solid var(--gr-border);
+	background: var(--gr-bg) !important;
+}
+.xSTLmzylFJdIfak7ZdhuA ~ * {
+	background: var(--gr-surface) !important;
+}
+.uyoPtKbi4K01XGuYF5-C_ {
+	margin: 0 0 12px !important;
+	padding: 0 8px;
+	color: var(--gr-text) !important;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+	text-transform: none !important;
+	letter-spacing: -0.01em;
+}
+._2YV0m3IRCNOoUV9YhJNFnV {
+	display: flex;
+	align-items: center;
+	min-height: 34px;
+	margin: 1px 0 !important;
+	padding: 0 8px;
+	border-radius: var(--gr-radius-sm);
+	color: var(--gr-text-2) !important;
+	font-size: 13.5px !important;
+	text-transform: none !important;
+	transition: background var(--gr-fast) var(--gr-ease), color var(--gr-fast) var(--gr-ease);
+}
+._2YV0m3IRCNOoUV9YhJNFnV:hover {
+	background: var(--gr-hover);
+	color: var(--gr-text) !important;
+}
+._2YV0m3IRCNOoUV9YhJNFnV._1DfstUr4tIt3Jdt7Mrxfxo {
+	background: var(--gr-surface-2);
+	color: var(--gr-text) !important;
+}
+._1NqKTWvxtFgflRlqLTtv7e {
+	margin: 0 0 12px !important;
+	font-size: 13px !important;
+	text-transform: none !important;
+}
+.e600t61ObcLA11pIZAVb9 {
+	margin: 0 0 14px !important;
+	color: var(--gr-text) !important;
+	font-size: 20px !important;
+	font-weight: 600 !important;
+	line-height: 28px !important;
+	text-transform: none !important;
+	letter-spacing: -0.01em !important;
+}
+._2c3OKW255HvX-X5cpenCgx {
+	color: var(--gr-text-3) !important;
+	text-transform: none !important;
+}
+.DialogHighlight {
+	color: var(--gr-text) !important;
+}
+.DialogHeader .DialogHeaderSubtitle {
+	color: var(--gr-text-2) !important;
+	font-size: 15px !important;
+	font-weight: 500 !important;
+	letter-spacing: 0 !important;
+}
+.groupOwnerFriend {
+	background: var(--gr-surface-2) !important;
+	border-radius: var(--gr-radius-sm) !important;
+}
+.ChatGroupSettingsChannels_Row ._DialogRow {
+	border: 1px solid var(--gr-border);
+	border-radius: var(--gr-radius-sm) !important;
+	background: var(--gr-surface-2) !important;
+	color: var(--gr-text) !important;
+}
+.DialogButton.roleButton {
+	box-sizing: border-box;
+	width: 100% !important;
+}
+/* the owner's row is a disabled button, but there to be read */
+.DialogButton.roleButton.owner {
+	opacity: 1 !important;
+	color: var(--gr-text-2) !important;
+}
+.DialogButton.createNewRoleButton svg {
+	stroke: currentColor !important;
+}
+.DialogButton.roleButton .roleSubtitle {
+	color: var(--gr-text-3) !important;
+	font-weight: 400;
+	text-transform: none !important;
+}
+/* invite link: field and button without Steam's bar around them */
+.inviteLinkContainer .DialogInput_Wrapper {
+	padding: 0 !important;
+	background: none !important;
+}
+.inviteLinkContainer .DialogDropDown {
+	margin-right: 2px !important;
+}
+/* invite links, invited and banned accounts */
+.DialogSpanningTable tbody tr {
+	background: var(--gr-surface-2) !important;
+}
+.DialogSpanningTable tbody tr:hover {
+	background: var(--gr-surface-3) !important;
+}
+.DialogSpanningTable tbody td:first-child {
+	border-radius: var(--gr-radius-sm) 0 0 var(--gr-radius-sm);
+}
+.DialogSpanningTable tbody td:last-child {
+	border-radius: 0 var(--gr-radius-sm) var(--gr-radius-sm) 0;
+}
+.DialogSpanningTable th {
+	color: var(--gr-text-3) !important;
+	text-transform: none !important;
+}
+.OrSeparator .HBar {
+	background: var(--gr-border) !important;
+}
+.OrSeparator .OrSeparatorLabel {
+	color: var(--gr-text-3) !important;
+	font-size: 12px !important;
+	letter-spacing: 0 !important;
+	text-transform: none !important;
+}
+/* friend picker: the field is the box around names and text, not the text in it */
+.DialogListBuilderInput .DialogListBuilderInput_Input {
+	padding: 0 !important;
+	border: none !important;
+	background: none !important;
+}
+.DialogListBuilderInput .DialogListBuilderInput_Input::placeholder {
+	color: var(--gr-text-3) !important;
+	font-style: normal !important;
 }
 /* Game Notes pinned over the game: Steam clears the page, only the text stays */
 ._3Sf_ShCtdfWp5P04k2cIgp._1JfX5TwbiYNVMRiU6Gthga .DialogContentTransition,
