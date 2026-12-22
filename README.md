@@ -40,6 +40,7 @@ Neutral graphite surfaces, one accent color you choose and quiet typography. Gra
 
 **Since 2.2.0**
 
+- **2.2.6**: the friends list and chat windows: group chats have their header with notifications, invites and settings back, "leave voice chat" can be clicked again, Steam's chat font size and compact view work, favorites and unread tabs look right, and links and invites are calm cards.
 - **2.2.5**: French and Russian; a compact **title bar**, and the window moves by its search box; the library views list games and software like Steam does, with new filters for tools and for games in no collection, and leave out games you've hidden; the Steam overlay is see-through again with game recording on; View / Friends / Games / Help are back behind the logo.
 - **2.2.4**: the new Community Market in Graphite style (no green, accent buttons), Valve's newer buttons and grey-blue texts in Graphite colors, a calm review chart on game pages, the cart notice, the guides page and creator pages; hero card prices in your store's currency.
 - **2.2.3**: your favorite friends (the ones pinned in Steam's friends list) on top of the friends dock, and a new option **Open at launch**: Steam, Home, Library, Store or the page of your last game.
@@ -108,7 +109,7 @@ Graphite 2.0 is the default layout for the main window. The earlier layouts stay
 | 🎮 | **Library** | Start pages (Cockpit, Spotlight, Bento) and library views (Split, Grid, Rows) in 2.0, game list, home shelves and capsules, hover cards, game details (hero, play bar, sections, activity), news and patch notes overlay, downloads with the bandwidth graph, install / uninstall dialogs, console. |
 | 🛒 | **Store** | Store front and category pages with one hero card each, game pages (one card per purchase option, gallery, user reviews), wishlist and its dialogs, cart and checkout, search with filters, specials, new & trending, points shop and points history, discovery queue, news hub, calendar, charts and Steam Support. |
 | 👥 | **Community** | Home, hubs, discussions, workshop, activity, profiles, friends and groups, screenshots / artwork / guides, badges, inventory, notifications and the Community Market in its new design from December 2026 (home, search, item pages). |
-| 💬 | **Friends & chat** | Friends list with status dots, group chats with channels, a roomy chat window, emoji picker. In 2.0 a friends dock in the main window with your favorites on top. |
+| 💬 | **Friends & chat** | Friends list with status dots, favorites and friend requests, a roomy chat window with flat cards for links and invites, emoji picker, group chats with their channels, voice chat and settings. In 2.0 a friends dock in the main window with your favorites on top. |
 | 🧩 | **Menus & dialogs** | One style for every menu (root menus, dropdowns, context menus, the game menu in the library views), the settings window, toggles, inputs, buttons, modals, the notification bell and toasts. |
 | ⏳ | **Loading** | Steam's spinning logo becomes the Graphite logo everywhere; 2.0 adds a startup screen while the main window loads. |
 
